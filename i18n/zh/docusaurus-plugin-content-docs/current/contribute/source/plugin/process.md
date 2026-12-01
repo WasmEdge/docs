@@ -4,6 +4,10 @@ sidebar_position: 3
 
 # Build WasmEdge With WasmEdge-Process Plug-in
 
+:::note
+WasmEdge 0.18.0 移除了 Process 插件。以下说明适用于 0.17.2 及更早的版本。
+:::
+
 The WasmEdge Process plug-in provides a sandboxed environment to execute system processes in a secured manner. This guide will walk you through the steps to build the WasmEdge Process plug-in.
 
 ## Prerequisites
@@ -31,14 +35,10 @@ Then you will have an executable `wasmedge` runtime under `/usr/local/bin` and t
 
 ## Usage
 
-To use the plug-in with WasmEdge, you need to specify it when starting the WasmEdge runtime:
+With WasmEdge 0.17.2, run a module that imports the Process plug-in using the plug-in search path:
 
 ```bash
-wasmedge --dir .:. --reactor --process_plugin target/release/libwasmedge_process.so your_wasm_file.wasm
+WASMEDGE_PLUGIN_PATH="$PWD/build/plugins/wasmedge_process" wasmedge your_wasm_file.wasm
 ```
 
-Replace `your_wasm_file.wasm` with the path to your WebAssembly file. The `--process_plugin`flag specifies the path to the Process plug-in.
-
-That's it! You have successfully built and installed the WasmEdge Process plug-in.
-
-For more information, you can refer to the [GitHub repository](https://github.com/WasmEdge/WasmEdge/tree/master/plugins/wasmedge_process).
+See the [WasmEdge 0.17.2 Process plug-in](https://github.com/WasmEdge/WasmEdge/tree/0.17.2/plugins/wasmedge_process) for the matching source.

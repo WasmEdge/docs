@@ -15,57 +15,23 @@ Here's a step-by-step guide on how to build the WasmEdge Rustls plug-in:
 
 ## Prerequisites
 
-Ensure the following dependencies are installed on your system:
+Install [Rust](https://www.rust-lang.org/tools/install) and the dependencies for [building WasmEdge on Linux](../os/linux.md). The 0.13.5 build requires CMake 3.15 or later.
 
-- Rust: You can install it from the [official website](https://www.rust-lang.org/tools/install).
-- CMake: Minimum version 3.12. Install it from the [official website](https://cmake.org/download/).
+## Build and load the plug-in
 
-## Clone the WasmEdge Repository
-
-First, clone the WasmEdge repository from GitHub:
+Build the runtime and plug-in from the same 0.13.5 source tree:
 
 ```bash
-git clone https://github.com/WasmEdge/WasmEdge.git
+git clone --branch 0.13.5 --depth 1 https://github.com/WasmEdge/WasmEdge.git
+cd WasmEdge
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWASMEDGE_PLUGIN_RUSTLS=ON
+cmake --build build
 ```
 
-## Navigate to the Rustls Plug-in Directory
-
-Navigate to the `wasmedge_rustls` directory within the cloned repository:
+Run a module that imports the plug-in using the runtime you just built:
 
 ```bash
-cd WasmEdge/plugins/wasmedge_rustls
+WASMEDGE_PLUGIN_PATH="$PWD/build/plugins/wasmedge_rustls" build/tools/wasmedge/wasmedge your_wasm_file.wasm
 ```
 
-## Build the Plug-in
-
-Now you can build the Rustls plug-in. Run the following command:
-
-```bash
-cargo build --release
-```
-
-This command builds the plug-in in release mode. The compiled binary will be located in the `target/release` directory.
-
-## Install the Plug-in
-
-To install the plug-in, you can use the `cargo install` command:
-
-```bash
-cargo install --path .
-```
-
-This command will install the built plug-in into your Rust binary directory.
-
-## Usage
-
-To use the plug-in with WasmEdge, you need to specify it when starting the WasmEdge runtime:
-
-```bash
-wasmedge --dir .:. --reactor --rustls_plugin target/release/libwasmedge_rustls.so your_wasm_file.wasm
-```
-
-Replace `your_wasm_file.wasm` with the path to your WebAssembly file. The `--rustls_plugin` flag specifies the path to the Rustls plug-in.
-
-That's it! You have successfully built and installed the WasmEdge Rustls plug-in. Please ensure to replace the OpenSSL plug-in with the Rustls plug-in in your WasmEdge runtime configuration if you were previously using OpenSSL.
-
-For more information, you can refer to the [GitHub repository](https://github.com/WasmEdge/WasmEdge/tree/master/plugins/wasmedge_rustls).
+For more information, you can refer to the [GitHub repository](https://github.com/WasmEdge/WasmEdge/tree/0.13.5/plugins/wasmedge_rustls).

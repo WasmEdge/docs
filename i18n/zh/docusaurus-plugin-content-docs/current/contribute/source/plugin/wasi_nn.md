@@ -12,13 +12,15 @@ Currently, WasmEdge supports following backends for WASI-NN proposal:
 
 | Backend | Dependency | CMake Option |
 |---------|------------|--------------|
-| [OpenVINO](#build-wasmedge-with-wasi-nn-openvino-backend) | [OpenVINO™ (2023)](https://docs.openvino.ai/2023.0/openvino_docs_install_guides_installing_openvino_apt.html) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=OpenVINO` |
+| [OpenVINO](#build-wasmedge-with-wasi-nn-openvino-backend) | [OpenVINO 2025.0.0](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/utils/wasi-nn/install-openvino.sh) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=OpenVINO` |
+| OpenVINO GenAI | [OpenVINO GenAI 2025.0.0.0](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/utils/wasi-nn/install-openvino-genai.sh) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=OpenVINOGenAI` |
 | [TensorFlow-Lite](#build-wasmedge-with-wasi-nn-tensorflow-lite-backend) | [TensorFlow Lite](https://www.tensorflow.org/install/lang_c) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=TensorFlowLite` |
-| [PyTorch](#build-wasmedge-with-wasi-nn-pytorch-backend) | [PyTorch 1.8.2 LTS](https://pytorch.org/get-started/locally/) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=PyTorch` |
-| [GGML](#build-wasmedge-with-wasi-nn-pytorch-backend) | [llama.cpp](https://github.com/ggerganov/llama.cpp) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=GGML` |
-| [Piper](#build-wasmedge-with-wasi-nn-piper-backend) | [Piper](https://github.com/rhasspy/piper) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=Piper` |
+| [PyTorch](#build-wasmedge-with-wasi-nn-pytorch-backend) | [libtorch 2.12.1](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/utils/wasi-nn/install-pytorch.sh) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=PyTorch` |
+| [GGML](#build-wasmedge-with-wasi-nn-llamacpp-backend) | [llama.cpp](https://github.com/ggerganov/llama.cpp) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=GGML` |
+| [Piper](#build-wasmedge-with-wasi-nn-piper-backend) | [Piper](https://github.com/OHF-Voice/piper1-gpl) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=Piper` |
 | [Whisper](#build-wasmedge-with-wasi-nn-whisper-backend) | [whisper.cpp](https://github.com/ggerganov/whisper.cpp) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=Whisper` |
 | [ChatTTS](#build-wasmedge-with-wasi-nn-chattts-backend) | [ChatTTS](https://github.com/2noise/ChatTTS) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=ChatTTS` |
+| BitNet | [BitNet.cpp](https://github.com/microsoft/BitNet) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=BitNet` |
 | [MLX](#build-wasmedge-with-wasi-nn-mlx-backend) | [MLX](https://github.com/ml-explore/mlx) | `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=MLX` |
 
 Developers can [build the WasmEdge from source](../os/linux.md) with the cmake option `WASMEDGE_PLUGIN_WASI_NN_BACKEND` to enable the backends. For supporting multiple backends, developers can assign the option such as `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND="GGML;Whisper;TensorFlowLite"`.
@@ -30,31 +32,15 @@ After building, you will have the WASI-NN with specified backend(s) plug-in shar
 If the `wasmedge` CLI tool cannot find the WASI-NN plug-in, you can set the `WASMEDGE_PLUGIN_PATH` environment variable to the plug-in installation path (such as `/usr/local/lib/wasmedge/`, or the built plug-in path `build/plugins/wasi_nn/`) to try to fix this issue.
 :::
 
-For the `Burn.rs` backend, please use the cmake option `WASMEDGE_PLUGIN_WASI_NN_BURNRS_MODEL` to assign the model.
-
-| Model for `Burn.rs` backend | CMake Option |
-|-------|--------------|
-| Squeezenet | `-WASMEDGE_PLUGIN_WASI_NN_BURNRS_MODEL=Squeezenet` |
-| Whisper | `-WASMEDGE_PLUGIN_WASI_NN_BURNRS_MODEL=Whisper` |
-
-After building, you will have the WASI-NN with specified backend(s) plug-in shared library under `<YOUR_BUILD_FOLDER>/plugins/wasi_nn_burnrs/libwasmedgePluginWasiNN.so` (or `.dylib` extension on MacOS).
-
-<!-- prettier-ignore -->
-:::note
-The `WASI-NN Burn.rs` backend cannot build with other backends.
-:::
-
 ## Build WasmEdge with WASI-NN OpenVINO Backend
 
-For choosing and installing OpenVINO™ on `Ubuntu 20.04` for the backend, we recommend the following commands:
+Install the OpenVINO dependency on Ubuntu 20.04 x86_64:
 
 ```bash
-wget https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
-sudo apt-key add GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
-echo "deb https://apt.repos.intel.com/openvino/2023 ubuntu20 main" | sudo tee /etc/apt/sources.list.d/intel-openvino-2023.list
+wget -qO- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | gpg --dearmor | sudo tee /usr/share/keyrings/intel-openvino.gpg >/dev/null
+echo "deb [signed-by=/usr/share/keyrings/intel-openvino.gpg] https://apt.repos.intel.com/openvino/2025 ubuntu20 main" | sudo tee /etc/apt/sources.list.d/intel-openvino-2025.list
 sudo apt update
-sudo apt-get -y install openvino
-ldconfig
+sudo apt install openvino-2025.0.0
 ```
 
 Then build and install WasmEdge from source:
@@ -67,29 +53,16 @@ cmake --build build
 
 ## Build WasmEdge with WASI-NN PyTorch Backend
 
-For choosing and installing PyTorch on `Ubuntu 20.04` for the backend, we recommend the following commands:
+Install the C++11 ABI build of libtorch on Linux x86_64 and point CMake to the extracted package:
 
 ```bash
-export PYTORCH_VERSION="1.8.2"
-curl -s -L -O --remote-name-all https://download.pytorch.org/libtorch/lts/1.8/cpu/libtorch-cxx11-abi-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip
-unzip -q "libtorch-cxx11-abi-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip"
-rm -f "libtorch-cxx11-abi-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip"
-export LD_LIBRARY_PATH=$(pwd)/libtorch/lib:${LD_LIBRARY_PATH}
-export Torch_DIR=$(pwd)/libtorch
+PYTORCH_VERSION=2.12.1
+archive="libtorch-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip"
+curl -fL "https://download.pytorch.org/libtorch/cpu/$archive" -o libtorch.zip
+unzip -q libtorch.zip
+export LD_LIBRARY_PATH="$PWD/libtorch/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export Torch_DIR="$PWD/libtorch/share/cmake/Torch"
 ```
-
-For the legacy operating system such as `CentOS 7.6`, please use the `pre-cxx11-abi` version of `libtorch` instead:
-
-```bash
-export PYTORCH_VERSION="1.8.2"
-curl -s -L -O --remote-name-all https://download.pytorch.org/libtorch/lts/1.8/cpu/libtorch-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip
-unzip -q "libtorch-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip"
-rm -f "libtorch-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip"
-export LD_LIBRARY_PATH=$(pwd)/libtorch/lib:${LD_LIBRARY_PATH}
-export Torch_DIR=$(pwd)/libtorch
-```
-
-The PyTorch library will be extracted in the current directory `./libtorch`.
 
 Then build and install WasmEdge from source:
 
@@ -109,12 +82,12 @@ cmake -GNinja -Bbuild -DCMAKE_BUILD_TYPE=Release -DWASMEDGE_PLUGIN_WASI_NN_BACKE
 cmake --build build
 ```
 
-Installing the necessary `libtensorflowlite_c.so` and `libtensorflowlite_flex.so` on both `Ubuntu 20.04` and `manylinux2014` for the backend, we recommend the following commands:
+Installing the necessary `libtensorflowlite_c.so` and `libtensorflowlite_flex.so` on both `Ubuntu 20.04` and `manylinux_2_28` for the backend, we recommend the following commands:
 
 ```bash
-curl -s -L -O --remote-name-all https://github.com/second-state/WasmEdge-tensorflow-deps/releases/download/TF-2.12.0-CC/WasmEdge-tensorflow-deps-TFLite-TF-2.12.0-CC-manylinux2014_x86_64.tar.gz
-tar -zxf WasmEdge-tensorflow-deps-TFLite-TF-2.12.0-CC-manylinux2014_x86_64.tar.gz
-rm -f WasmEdge-tensorflow-deps-TFLite-TF-2.12.0-CC-manylinux2014_x86_64.tar.gz
+curl -s -L -O --remote-name-all https://github.com/second-state/WasmEdge-tensorflow-deps/releases/download/TF-2.21.0-CC/WasmEdge-tensorflow-deps-TFLite-TF-2.21.0-CC-manylinux_2_28_x86_64.tar.gz
+tar -zxf WasmEdge-tensorflow-deps-TFLite-TF-2.21.0-CC-manylinux_2_28_x86_64.tar.gz
+rm -f WasmEdge-tensorflow-deps-TFLite-TF-2.21.0-CC-manylinux_2_28_x86_64.tar.gz
 ```
 
 The shared library will be extracted in the current directory `./libtensorflowlite_c.so` and `./libtensorflowlite_flex.so`.
@@ -130,7 +103,7 @@ Or set the environment variable `export LD_LIBRARY_PATH=$(pwd):${LD_LIBRARY_PATH
 
 <!-- prettier-ignore -->
 :::note
-We also provided the `darwin_x86_64`, `darwin_arm64`, and `manylinux_aarch64` versions of the TensorFlow-Lite pre-built shared libraries.
+We also provided the `darwin_x86_64`, `darwin_arm64`, and `manylinux_2_28_aarch64` versions of the TensorFlow-Lite pre-built shared libraries.
 :::
 
 For more information, you can refer to the [GitHub repository](https://github.com/WasmEdge/WasmEdge/tree/master/plugins/wasi_nn).
@@ -346,20 +319,11 @@ Then developers can build by following the steps.
 
 ### Appendix for llama.cpp backend
 
-We also provided the pre-built ggml plugins on the following platforms:
-
-- darwin\_x86\_64: Intel Model macOS
-- darwin\_arm64: Apple Silicon Model macOS
-- ubuntu20.04\_x86\_64: x86\_64 Linux (the glibc is using Ubuntu20.04 one)
-- ubuntu20.04\_aarch64: aarch64 Linux (the glibc is using Ubuntu20.04 one)
-- ubuntu20.04\_cuda\_x86\_64: x86\_64 Linux with CUDA 12 support (the glibc is using Ubuntu20.04 one)
-- ubuntu20.04\_cuda\_aarch64: aarch64 Linux with CUDA 11 support (the glibc is using Ubuntu20.04 one), for NVIDIA Jetson AGX Orin
-- manylinux2014\_x86\_64: x86\_64 Linux (the glibc is using CentOS 7 one)
-- manylinux2014\_aarch64: aarch64 Linux (the glibc is using CentOS 7 one)
+See the [plug-in catalogue](../../../start/wasmedge/extensions/plugins.md) for the GGML packages in WasmEdge 0.18.1. The release includes CUDA 11 and CUDA 12 variants for Ubuntu 20.04 x86_64, and a CUDA variant for Windows x86_64.
 
 ## Build WasmEdge with WASI-NN Piper Backend
 
-Build and install WasmEdge from source:
+Building the bundled libpiper source requires CMake 3.26 or later. Configure WasmEdge with the Piper backend enabled:
 
 ```bash
 cd <path/to/your/wasmedge/source/folder>

@@ -29,11 +29,11 @@ ubuntu@riscv-lab:/labs/riscv-lab$ cd WasmEdge
 
 ### Dependencies
 
-WasmEdge requires LLVM 12 at least and you may need to install the following dependencies yourself.
+This Ubuntu 22.04 example uses the LLVM 12 and LLD 12 development packages.
 
 ```bash
 ubuntu@riscv-lab:/labs/riscv-lab$ sudo apt-get update
-ubuntu@riscv-lab:/labs/riscv-lab$ sudo apt install -y software-properties-common cmake
+ubuntu@riscv-lab:/labs/riscv-lab$ sudo apt install -y software-properties-common cmake wabt
 ubuntu@riscv-lab:/labs/riscv-lab$ sudo apt install -y llvm-12-dev liblld-12-dev
 ```
 
@@ -42,7 +42,6 @@ ubuntu@riscv-lab:/labs/riscv-lab$ sudo apt install -y llvm-12-dev liblld-12-dev
 Please refer to [here](../build_from_src.md#cmake-building-options) for the descriptions of all CMake options.
 
 ```bash
-ubuntu@riscv-lab:/labs/riscv-lab$ cd WasmEdge
 ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge$ mkdir -p build && cd build
 ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/build$ cmake -DCMAKE_BUILD_TYPE=Release .. && make -j
 ```
@@ -56,8 +55,8 @@ For the pure WebAssembly, the `wasmedge` CLI tool will execute it in interpreter
 ```bash
 ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/build$ sudo make install
 ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/build$ cd ../examples/wasm
-ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/examples/wasm$ wasmedge -v
-wasmedge version 0.12.0-alpha.1-13-g610cc21f
+ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/examples/wasm$ wat2wasm fibonacci.wat
+ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/examples/wasm$ wat2wasm add.wat
 ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/examples/wasm$ wasmedge --reactor fibonacci.wasm fib 10
 89
 ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/examples/wasm$ wasmedge --reactor add.wasm add 2 2
@@ -70,21 +69,8 @@ To improve the performance, the `wasmedge compile` can compile WebAssembly into 
 
 ```bash
 ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/examples/wasm$ wasmedge compile fibonacci.wasm fibonacci_aot.wasm
-[2023-02-01 22:39:15.807] [info] compile start
-[2023-02-01 22:39:15.857] [info] verify start
-[2023-02-01 22:39:15.866] [info] optimize start
-[2023-02-01 22:39:16.188] [info] codegen start
-[2023-02-01 22:39:16.403] [info] output start
-[2023-02-01 22:39:16.559] [info] compile done
-[2023-02-01 22:39:16.565] [info] output start
-ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/examples/wasm$ time wasmedge --reactor fibonacci_aot.wasm fib 30
+ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/examples/wasm$ time wasmedge --run-mode=aot --reactor fibonacci_aot.wasm fib 30
 1346269
-real    0m0.284s
-user    0m0.282s
-sys     0m0.005s
 ubuntu@riscv-lab:/labs/riscv-lab/WasmEdge/examples/wasm$ time wasmedge --reactor fibonacci.wasm fib 30
 1346269
-real    0m1.814s
-user    0m1.776s
-sys     0m0.016s
 ```

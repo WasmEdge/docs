@@ -18,7 +18,7 @@ Please follow this guide to build and test WasmEdge from the source code.
 
 <!-- prettier-ignore -->
 :::note
-If you just want the latest builds from the `HEAD` of the `master` branch, and do not want to build it yourself, you can download the release package directly from our Github Action's CI artifact. [Here is an example](https://github.com/WasmEdge/WasmEdge/actions/workflows/release.yml).
+For a development build, download the artifact for your platform from a successful [Core workflow run on `master`](https://github.com/WasmEdge/WasmEdge/actions/workflows/build.yml?query=branch%3Amaster).
 :::
 
 ## What Will Be Built
@@ -31,7 +31,7 @@ WasmEdge provides various tools for enabling different runtime environments for 
 2. `wasmedgec` is the ahead-of-time `WASM` compiler.
 
    - `wasmedgec` compiles a general `WASM` file into a compiled `WASM` file.
-   - To disable building the ahead-of-time compiler only, you can set the CMake option `WASMEDGE_BUILD_AOT_RUNTIME` to `OFF`.
+   - Set `WASMEDGE_USE_LLVM=OFF` to omit `wasmedgec` and disable LLVM-based AOT and JIT compilation.
 
    <!-- prettier-ignore -->
    :::note
@@ -40,11 +40,8 @@ WasmEdge provides various tools for enabling different runtime environments for 
 
 3. `libwasmedge.so` is the WasmEdge C API shared library. (`libwasmedge.dylib` on MacOS and `wasmedge.dll` on Windows)
    - `libwasmedge.so`, `libwasmedge.dylib`, or `wasmedge.dll` provides the C API for the ahead-of-time compiler and the WASM runtime.
-   - The APIs related to the ahead-of-time compiler will always fail if the CMake option `WASMEDGE_BUILD_AOT_RUNTIME` is set as `OFF`.
-   - To disable building just the shared library, you can set the CMake option `WASMEDGE_BUILD_SHARED_LIB` to `OFF`.
-4. `ssvm-qitc` is for AI applications and supports the ONNC runtime for AI models in the ONNX format.
-   - If you want to try `ssvm-qitc`, please refer to [ONNC-Wasm](https://github.com/ONNC/onnc-wasm) project to set up the working environment and tryout several examples.
-   - And here is our [tutorial for ONNC-WASM project(YouTube Video)](https://www.youtube.com/watch?v=cbiPuHMS-iQ).
+   - With `WASMEDGE_USE_LLVM=OFF`, `WasmEdge_CompilerCreate()` returns `NULL`.
+   - To omit the shared library, set `WASMEDGE_BUILD_SHARED_LIB=OFF` and either disable the tools or enable `WASMEDGE_LINK_TOOLS_STATIC`.
 
 ## CMake Building Options
 
@@ -70,15 +67,13 @@ Developers can set the CMake options to customize the WasmEdge building.
 10. `WASMEDGE_LINK_TOOLS_STATIC`: make the `wasmedge` and `wasmedgec` tools to link the WasmEdge library and LLVM libraries statically (Linux and MacOS platforms only). Default is `OFF`.
     - If the option `WASMEDGE_BUILD_TOOLS` and this option are both set as `ON`, the `WASMEDGE_LINK_LLVM_STATIC` will be set as `ON`.
 11. `WASMEDGE_ENABLE_UB_SANITIZER`: enable the undefined behavior sanitizer. Default is `OFF`.
-12. `WASMEDGE_PLUGIN_WASI_NN_BACKEND`: build the WasmEdge WASI-NN plug-in (Linux platforms only). Default is empty.
+12. `WASMEDGE_PLUGIN_WASI_NN_BACKEND`: build the WasmEdge WASI-NN plug-in with the selected backends. Supported platforms depend on the backend. Default is empty.
     - This option is useless if the option `WASMEDGE_BUILD_PLUGINS` is set as `OFF`.
     - To build the WASI-NN plug-in with backend, please use `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=<backend_name>`.
-    - To build the WASI-NN plug-in with multiple backends, please use `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=<backend_name1>,<backend_name2>`.
+    - For multiple backends, pass a quoted CMake list, for example `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND="GGML;Whisper"`.
 13. `WASMEDGE_PLUGIN_WASI_CRYPTO`: build the WasmEdge WASI-Crypto plug-in (Linux and MacOS platforms only). Default is `OFF`.
     - This option is useless if the option `WASMEDGE_BUILD_PLUGINS` is set as `OFF`.
-14. `WASMEDGE_PLUGIN_WASI_LOGGING`: build the WasmEdge WASI-Logging plug-in (Linux and MacOS platforms only). Default is `ON`.
-    - In WasmEdge `0.14.1`, the WASI-Logging plug-in is bundled into the WasmEdge library and will not generate the plug-in shared library target.
-    - This option is useless if the option `WASMEDGE_BUILD_PLUGINS` is set as `OFF`.
+14. `WASMEDGE_PLUGIN_WASI_LOGGING`: reserved CMake option. WASI-Logging is built into the WasmEdge library.
 15. `WASMEDGE_PLUGIN_WASM_BPF`: build the WasmEdge wasm_bpf plugin (Linux platforms only). Default is `OFF`.
     - This option is useless if the option `WASMEDGE_BUILD_PLUGINS` is set as `OFF`.
 16. `WASMEDGE_PLUGIN_IMAGE`: build the WasmEdge image plugin (Linux and MacOS platforms only). Default is `OFF`.
@@ -111,8 +106,6 @@ Developers can follow the steps to build WasmEdge with plug-ins from source.
 - [WasmEdge-OpenCVMini](plugin/wasmedge_opencvmini.md)
 - [WasmEdge-StableDiffusion](plugin/wasmedge_stablediffusion.md)
 - [WasmEdge-zlib](plugin/wasmedge_zlib.md)
-
-> Note: Each plug-in guide above includes the corresponding `-DWASMEDGE_PLUGIN_*` CMake option.
 
 ## Run Tests
 

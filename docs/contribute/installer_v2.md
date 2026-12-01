@@ -16,7 +16,7 @@ This is a pure shell script implementation. The only dependencies are `curl` or 
 ## Usage
 
 ```bash
-curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install_v2.sh | bash -s -- ${OPTIONS}
+curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install_v2.sh | bash -s -- -v {{ wasmedge_version }}
 ```
 
 ## Roles
@@ -43,7 +43,7 @@ The installer entry point.
 
 - Short Option: `-v VERSION`
 - Full Option: `--version=VERSION`
-- Description: Install the given VERSION of WasmEdge
+- Description: Install the given VERSION of WasmEdge. The script defaults to `0.17.1` when this option is omitted.
 - Available Value: VERSION `{{ wasmedge_version }}` or other valid release versions.
 - Note - If supplied an invalid or nonexistent version, the installer exits with an error.
 
@@ -63,6 +63,10 @@ The installer entry point.
 
 ### GGML/GGUF related options
 
+#### Select the CPU build without AVX
+
+Pass `--noavx` to install the non-AVX CPU build on Ubuntu 20.04 x86_64.
+
 #### Install CUDA version of the GGUF plugin
 
 - Short Option: `-c cuda_version`
@@ -76,6 +80,10 @@ The installer entry point.
 - Full Option: `--ggmlbn=ggmlversion`
 - Description: Install the specified GGUF plugin. E.g. `b2963`.
 - Note - Please use this option when you really know what you are doing.
+
+### Linux distribution
+
+Pass `--legacy` to select a manylinux archive on Linux. For WasmEdge 0.15.0 and later the script selects `manylinux_2_28`. Earlier versions use `manylinux2014`. The default is the Ubuntu 20.04 archive.
 
 ### Platform and OS
 
@@ -97,8 +105,4 @@ The installer entry point.
 
 ### Shell and its configuration
 
-- Source string in shell configuration is given as `. $INSTALLATION_PATH/env` so that it exports the necessary environment variables for WasmEdge.
-- Shell configuration file is appended with source string if it cannot find the source string in that file.
-- Currently, it detects only `Bash` and `zsh` shells.
-- If the above shells are found, then their respective configuration files `$HOME/.bashrc` and `$HOME/.zshrc` are updated along with `$HOME/.zprofile` and `$HOME/.bash_profile` in the case of Linux.
-- In the case of `Darwin`, only `$HOME/.zprofile` is updated with the source string.
+The installer adds a command to source `$INSTALLATION_PATH/env` to existing shell startup files. For zsh these include `.zshrc` and `.zprofile`. For Bash it uses `.bashrc` if present and the first available login profile among `.bash_profile`, `.bash_login`, and `.profile`. Source the environment file in your current shell to use the installed runtime immediately.

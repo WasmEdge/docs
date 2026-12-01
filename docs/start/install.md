@@ -8,7 +8,7 @@ This chapter will discuss ways to install and uninstall the WasmEdge Runtime on 
 
 <!-- prettier-ignore -->
 :::note
-Docker Desktop 4.15+ already has WasmEdge bundled in its distribution binary. If you use Docker Desktop, you will not need to install WasmEdge separately. Check out [how to run WasmEdge apps in Docker Desktop.](build-and-run/docker_wasm.md)
+Docker Desktop can install the WasmEdge shim when you enable Wasm workloads. To use this integration, follow the [Docker Desktop quick start](getting-started/quick_start_docker.md).
 :::
 
 ## Install
@@ -17,7 +17,7 @@ You can install the WasmEdge Runtime on any generic Linux and MacOS platforms. I
 
 ### Generic Linux and MacOS
 
-The easiest way to install WasmEdge is to run the following command. Your system should have `git` and `curl` as prerequisites.
+The easiest way to install WasmEdge is to run the following command. Your system should have Bash, Python, `which`, `git`, and `curl` available.
 
 ```bash
 curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash
@@ -46,7 +46,7 @@ VERSION={{ wasmedge_version }}
 curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- -v $VERSION
 ```
 
-Suppose you are interested in the latest builds from the `HEAD` of the `master` branch, which is basically WasmEdge's nightly builds. In that case, you can download the release package directly from our Github Action's CI artifact. [Here is an example](https://github.com/WasmEdge/WasmEdge/actions/workflows/release.yml).
+For a development build, download the artifact for your platform from a successful [Core workflow run on `master`](https://github.com/WasmEdge/WasmEdge/actions/workflows/build.yml?query=branch%3Amaster).
 
 #### Install via Nix
 
@@ -64,48 +64,36 @@ WasmEdge plug-ins are pre-built native modules that provide additional functiona
 curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- --plugins wasi_nn-ggml
 ```
 
-To install multiple plug-ins, you can pass a list of plug-ins with the `--plugins` option. For example, the following command installs the `wasi_logging` and the `wasi_nn-ggml` plug-ins. The `wasi_logging` plug-in allows the Rust [log::Log](https://crates.io/crates/log) API to compile into Wasm and run in WasmEdge.
+On Linux x86_64, you can install WASI-Crypto and the WASI-NN GGML backend together:
 
 ```bash
-curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- --plugins wasi_logging wasi_nn-ggml
+curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- --plugins wasi_crypto wasi_nn-ggml
 ```
 
 The installer downloads the plug-in files from the WasmEdge release on GitHub, unzips them, and then copies them over to the `~/.wasmedge/plugin/` folder (for user install) and to the `/usr/local/lib/wasmedge/` folder (for system install).
 
 <!-- prettier-ignore -->
 :::note
-The `WASI-NN` related plug-ins are all EXCLUSIVE. Users can only install one of the WASI-NN backends.
+Choose one prebuilt WASI-NN backend per installation. To use multiple backends in one plug-in, [build WASI-NN from source](../contribute/source/plugin/wasi_nn.md).
 
-After WasmEdge `0.14.1`, the WASI-Logging plug-in is bundled into the WasmEdge shared library and is not necessary to be installed.
+Since WasmEdge `0.14.1`, the WASI-Logging plug-in is bundled into the WasmEdge shared library and is not necessary to be installed.
 
 Some of plug-ins need dependencies. Please follow the guide in the comment column to install the dependencies.
 :::
 
-The following lists are the WasmEdge official released plug-ins. Users can install them easily by the parameters of `--plugins` option of installer.
+The table lists the plug-ins supported by `install.sh` for WasmEdge 0.18.1. Other prebuilt plug-ins, including [Piper](#piper-dependencies), Whisper, FFmpeg, and Stable Diffusion, can be downloaded from the [0.18.1 release](https://github.com/WasmEdge/WasmEdge/releases/tag/0.18.1). Choose an archive for your platform and runtime version and extract the plug-in library into the plug-in directory.
 
 | Plug-in | Parameter | Supported Platforms | Versions | Comment |
 |---------|-----------|---------------------|----------|---------|
-| WASI-Logging | `wasi_logging` | All | Since `0.13.0` | Bundled into WasmEdge library since `0.14.1`. |
-| WASI-Crypto | `wasi_crypto` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.10.1` | |
+| WASI-Crypto | `wasi_crypto` | Linux (`x86_64`, `aarch64`) | Since `0.10.1` | |
 | WASI-NN OpenVINO backend | `wasi_nn-openvino` | Linux (`x86_64`, Ubuntu only) | Since `0.10.1` | Users should install the [OpenVINO dependency](#openvino-dependencies). |
 | WASI-NN PyTorch backend | `wasi_nn-pytorch` | Linux (`x86_64`) | Since `0.11.1` | Users should install the [PyTorch dependency](#pytorch-dependencies). |
-| WASI-NN TensorFlow-Lite backend | `wasi_nn-tensorflowlite` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.11.2` | [Dependency](#tensorflow-lite-dependencies) installed automatically by installer. |
+| WASI-NN TensorFlow-Lite backend | `wasi_nn-tensorflowlite` | Linux (`x86_64`, `aarch64`), macOS (`arm64`) | Since `0.11.2` | [Dependency](#tensorflow-lite-dependencies) installed automatically by installer. |
 | WASI-NN GGML backend | `wasi_nn-ggml` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.13.4` | [Notes for the dependency](#ggml-dependencies) |
-| WASI-NN Piper backend | `wasi_nn-piper` | Linux (`x86_64`, `aarch64`) | Since `0.14.1` | Users should install the [Piper dependency](#piper-dependencies). |
-| WASI-NN Whisper backend | `wasi_nn-whisper` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.14.1` | |
-| WASI-NN Burn.rs backend (Squeezenet) | `wasi_nn_burnrs-squeezenet` | Linux (`x86_64`, Ubuntu only) | Since `0.14.1` | |
-| WASI-NN Burn.rs backend (Whisper) | `wasi_nn_burnrs-whisper` | Linux (`x86_64`, Ubuntu only) | Since `0.14.1` | |
-| Ffmpeg | `wasmedge_ffmpeg` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.14.0` | |
 | Image | `wasmedge_image` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.13.0` | |
-| LLM | `wasmedge_llmc` | Linux (`x86_64`, `aarch64`) | Since `0.14.1` | Until `0.17.2`. REMOVED. |
-| OpenCV mini | `wasmedge_opencvmini` | MacOS (`arm64`) | Since `0.13.3` | Linux (`x86_64`, `aarch64`) and MacOS (`x86_64`) until `0.17.1`. |
-| Process | `wasmedge_process` | Linux (`x86_64`, `aarch64`) | Since `0.10.0` | Until `0.17.2`. REMOVED. |
-| Stable Diffusion | `wasmedge_stablediffusion` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.14.1` | |
 | TensorFlow | `wasmedge_tensorflow` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.13.0` | [Dependency](#tensorflow-dependencies) installed automatically by installer. |
 | TensorFlow-Lite | `wasmedge_tensorflowlite` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.13.0` | [Dependency](#tensorflow-lite-dependencies) installed automatically by installer. |
-| Zlib | `wasmedge_zlib` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.13.5` | |
 | WASM-eBPF | `wasm_bpf` | Linux (`x86_64`) | Since `0.13.2` | |
-| Rust TLS | `wasmedge_rustls` | Linux (`x86_64`) | Since `0.13.0` | Until `0.13.5`. DEPRECATED. |
 
 For further details of each plug-ins, please follow the [plug-in page](wasmedge/extensions/plugins.md).
 
@@ -117,7 +105,7 @@ For `Windows 10`, you could use Windows Package Manager Client (aka `winget.exe`
 winget install wasmedge
 ```
 
-To install plug-ins, you can download plug-in binary modules from the WasmEdge release page, unzip them, and then copy them to `C:\Program Files\WasmEdge\lib`.
+To install plug-ins, you can download plug-in binary modules from the WasmEdge release page, unzip them, and then copy the plug-in DLL to `%USERPROFILE%\.wasmedge\plugin` (create the directory if needed).
 
 ### Fedora and Red Hat Linux
 
@@ -129,7 +117,7 @@ dnf install wasmedge
 
 For more usages, please check out Fedora docs.
 
-To install plug-ins, you can download plug-in binary modules from the WasmEdge release page, unzip them, and then copy them over to `/usr/local/lib/wasmedge/`.
+To install plug-ins, you can download plug-in binary modules from the WasmEdge release page, unzip them, and copy the shared library into the `wasmedge` directory beside the installed `libwasmedge` library (for example, `/usr/lib64/wasmedge/`).
 
 ## What's installed
 
@@ -282,52 +270,38 @@ ln -s libtensorflow_framework.2.dylib ~/.wasmedge/lib/libtensorflow_framework.dy
 
 ### OpenVINO Dependencies
 
-The WASI-NN plug-in with OpenVINO backend depends on the OpenVINO C library to perform AI/ML computations. The following commands are for Ubuntu 20.04 and above to install [OpenVINO](https://docs.openvino.ai/2023.0/openvino_docs_install_guides_installing_openvino_apt.html)(2023) dependencies.
+The Ubuntu 20.04 x86_64 plug-in uses OpenVINO 2025.0.0.
 
 ```bash
-wget https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
-sudo apt-key add GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
-echo "deb https://apt.repos.intel.com/openvino/2023 ubuntu20 main" | sudo tee /etc/apt/sources.list.d/intel-openvino-2023.list
+wget -qO- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | gpg --dearmor | sudo tee /usr/share/keyrings/intel-openvino.gpg >/dev/null
+echo "deb [signed-by=/usr/share/keyrings/intel-openvino.gpg] https://apt.repos.intel.com/openvino/2025 ubuntu20 main" | sudo tee /etc/apt/sources.list.d/intel-openvino-2025.list
 sudo apt update
-sudo apt-get -y install openvino
-ldconfig
+sudo apt install openvino-2025.0.0
 ```
 
 ### PyTorch Dependencies
 
-The WASI-NN plug-in with PyTorch backend depends on the `libtorch` C++ library to perform AI/ML computations. You need to install the [PyTorch 1.8.2 LTS](https://pytorch.org/get-started/locally/) dependencies for it to work properly.
+The Ubuntu 20.04 and manylinux_2_28 x86_64 plug-ins use the C++11 ABI build of libtorch 2.12.1.
 
 ```bash
-export PYTORCH_VERSION="1.8.2"
-# For the Ubuntu 20.04 or above, use the libtorch with cxx11 abi.
-export PYTORCH_ABI="libtorch-cxx11-abi"
-# For the manylinux2014, please use the without cxx11 abi version:
-#   export PYTORCH_ABI="libtorch"
-curl -s -L -O --remote-name-all https://download.pytorch.org/libtorch/lts/1.8/cpu/${PYTORCH_ABI}-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip
-unzip -q "${PYTORCH_ABI}-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip"
-rm -f "${PYTORCH_ABI}-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip"
-export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:$(pwd)/libtorch/lib
+PYTORCH_VERSION=2.12.1
+archive="libtorch-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip"
+curl -fL "https://download.pytorch.org/libtorch/cpu/$archive" -o libtorch.zip
+unzip -q libtorch.zip
+export LD_LIBRARY_PATH="$PWD/libtorch/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 ```
-
-<!-- prettier-ignore -->
-:::note
-For the `Ubuntu 20.04` or above versions, the WasmEdge installer will install the `Ubuntu` version of WasmEdge and its plug-ins.
-For other systems, the WasmEdge installer will install the `manylinux2014` version, and you should get the `libtorch` without `cxx11-abi`.
-:::
 
 ### Piper Dependencies
 
-The WASI-NN plug-in with Piper backend depends on the ONNX Runtime C++ API. For installation instructions, please refer to the installation table on the [official website](https://onnxruntime.ai/getting-started).
-
-Example of installing ONNX Runtime 1.14.1 on Ubuntu:
+The WasmEdge 0.18.1 Linux Piper plug-in loads `libonnxruntime.so.1` and requires the ONNX Runtime 1.22.0 API. Extract the native shared library for your architecture from [Microsoft’s ONNX Runtime package](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.22.0) and add its directory to the dynamic loader search path.
 
 ```bash
-curl -LO https://github.com/microsoft/onnxruntime/releases/download/v1.14.1/onnxruntime-linux-x64-1.14.1.tgz
-tar zxf onnxruntime-linux-x64-1.14.1.tgz
-mv onnxruntime-linux-x64-1.14.1/include/* /usr/local/include/
-mv onnxruntime-linux-x64-1.14.1/lib/* /usr/local/lib/
-rm -rf onnxruntime-linux-x64-1.14.1.tgz onnxruntime-linux-x64-1.14.1
-ldconfig
+# Use linux-arm64 for aarch64.
+platform=linux-x64
+curl -fL https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.22.0/microsoft.ml.onnxruntime.1.22.0.nupkg -o onnxruntime.nupkg
+mkdir -p onnxruntime-lib
+unzip -p onnxruntime.nupkg "runtimes/$platform/native/libonnxruntime.so" > onnxruntime-lib/libonnxruntime.so.1
+export LD_LIBRARY_PATH="$PWD/onnxruntime-lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 ```
 
 ## Troubleshooting
