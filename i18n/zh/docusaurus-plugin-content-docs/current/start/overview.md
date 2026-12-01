@@ -14,7 +14,7 @@ WasmEdge 运行时为其包含的 WebAssembly 字节码程序提供了良好定�
 涵盖以下内容：
 
 - [安装和卸载 WasmEdge](install.md)
-- [入门指南](/category/getting-started-with-wasmEdge)
+- [入门指南](/category/getting-started-with-wasmedge)
 - 介绍 [WasmEdge 运行时](/category/what-is-wasmedge)
 - [运行 WasmEdge](/category/running-with-wasmedge)
 

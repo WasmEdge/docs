@@ -6,7 +6,7 @@ This repo contains technical documentation for the [WasmEdge Runtime](https://gi
 
 ## Setting up the Docs Locally
 
-To set up the WasmEdge Docs locally, you will need to follow these general steps:
+Use Node.js 26 LTS (the version used in CI) and npm 10 or later.
 
 1. **Clone the project:** Go to the GitHub repository page of the WasmEdge Docs project and click on the "Code" button to get the URL of the repository. Then, open a terminal or command prompt and type the following command:
 
@@ -17,7 +17,7 @@ To set up the WasmEdge Docs locally, you will need to follow these general steps
 2. **Install dependencies:** Navigate to the project directory in the terminal and run the following command to install the necessary dependencies:
 
    ```bash
-   npm install
+   npm ci
    ```
 
 3. **Start the development server:** Once the dependencies are installed, you can start the development server by running the following command:
