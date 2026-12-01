@@ -8,7 +8,7 @@ sidebar_position: 1
 
 <!-- prettier-ignore -->
 :::note
-如果你使用 Docker Desktop 4.15 及以上版本，则可以跳过这一部分，可以[在此开始](quick_start_docker.md)。对于 Fedora Linux / Red Hat Linux / OpenShift / Podman 用户，可以[在此开始](quick_start_redhat.md)。
+如果你已在 Docker Desktop 中启用 Wasm 工作负载，则可以跳过这一部分，可以[在此开始](quick_start_docker.md)。对于 Fedora Linux / Red Hat Linux / OpenShift / Podman 用户，可以[在此开始](quick_start_redhat.md)。
 :::
 
 我们将涵盖以下示例：
@@ -48,10 +48,10 @@ $ wasmedge hello.wasm
 Hello WasmEdge!
 ```
 
-使用 AoT 编译器 `wasmedgec` 可获得更好的性能。
+使用 AoT 编译器 `wasmedge compile` 可获得更好的性能。
 
 ```bash
-$ wasmedgec hello.wasm hello_aot.wasm
+$ wasmedge compile hello.wasm hello_aot.wasm
 $ wasmedge --run-mode=aot hello_aot.wasm
 Hello WasmEdge!
 ```

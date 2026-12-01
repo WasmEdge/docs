@@ -6,7 +6,7 @@ sidebar_position: 1
 
 ## Standard WebAssembly Features
 
-WasmEdge supports the following [WebAssembly proposals](https://github.com/WebAssembly/proposals). These proposals are likely to become official WebAssembly specifications in the future.
+The table lists standard WebAssembly features and opt-in [proposals](https://github.com/WebAssembly/proposals). It covers WasmEdge 0.18.x unless a row specifies a development build.
 
 | Proposal | WasmEdge CLI flag | WasmEdge C API enumeration | Default turning on | Interpreter mode | AOT mode |
 | --- | --- | --- | --- | --- | --- |
@@ -26,8 +26,8 @@ WasmEdge supports the following [WebAssembly proposals](https://github.com/WebAs
 | [Exception handling][] | `--disable-exception-handling` | `WasmEdge_Proposal_ExceptionHandling` | ✓ (since `0.16.0`) | ✓ (since `0.14.0`) | ✓ (since `0.18.0`) |
 | [Memory64][] | `--disable-memory64` | `WasmEdge_Proposal_Memory64` | ✓ (since `0.17.0`) | ✓ (since `0.17.0`) | ✓ (since `0.17.0`) |
 | [Threads][] | `--enable-threads` | `WasmEdge_Proposal_Threads` |  | ✓ (since `0.10.1`) | ✓ (since `0.10.1`) |
-| [Wide Arithmetic][] | `--enable-wide-arithmetic` | `WasmEdge_Proposal_WideArithmetic` |  | ✓ (since `0.19.0`) | ✓ (since `0.19.0`) |
-| [Component Model][] | `--enable-component` | `WasmEdge_Proposal_Component` |  | Loader and validator (since `0.17.0`) |  |
+| [Wide Arithmetic][] | `--enable-wide-arithmetic` | `WasmEdge_Proposal_WideArithmetic` |  | ✓ (development builds) | ✓ (development builds) |
+| [Component Model][] | `--enable-component` | `WasmEdge_Proposal_Component` |  | [Experimental support](../component_model.md) |  |
 
 Besides the proposals above, WasmEdge implements the [WebAssembly C and C++ API][] (`wasm.h` and `wasm.hh`) in the WasmEdge shared library since `0.18.0`, in parallel with the [WasmEdge C API](../../../embed/c/intro.md).
 
@@ -53,7 +53,7 @@ Besides the proposals above, WasmEdge implements the [WebAssembly C and C++ API]
 
 ## WASI proposals
 
-WasmEdge implements the following [WASI proposals](https://github.com/WebAssembly/WASI/blob/main/docs/Proposals.md):
+WasmEdge provides the following host interfaces. Its socket functions extend `wasi_snapshot_preview1`, including `sock_open` and `sock_open_v2`.
 
 | Proposal | Platform: `Linux x86_64` | Platform: `Linux aarch64` | Platform: `x86_64 MacOS` | Platform: `MacOS arm64` |
 | --- | --- | --- | --- | --- |
@@ -63,11 +63,9 @@ WasmEdge implements the following [WASI proposals](https://github.com/WebAssembl
 | [Machine Learning (wasi-nn)][] | ✓ OpenVINO (since `0.10.1`)<br/>✓ PyTorch (since `0.11.1`)<br/>✓ TensorFlow-Lite (since `0.11.2`)<br/>✓ Ggml (since `0.13.4`) | ✓ Ggml (since `0.13.4`) | ✓ Ggml (since `0.13.4`) | ✓ Ggml (since `0.13.4`) |
 | [proxy-wasm][] | ✓ (since `0.8.2`, interpreter) | | ✓ (since `0.11.2`, interpreter) | |
 
-The following proposals is under development and may be supported in the future:
+For current WASI-NN backend packages by platform, see the [plug-in list](plugins.md). TensorFlow Lite uses WASI-NN. TensorFlow uses the [separate TensorFlow plug-in](../../../develop/rust/wasinn/tf_plugin.md).
 
-- TensorFlow backend of WASI-NN
-
-[Sockets]: https://github.com/WebAssembly/wasi-sockets
+[Sockets]: https://github.com/WasmEdge/WasmEdge/blob/0.18.1/lib/host/wasi/wasimodule.cpp
 [Crypto]: https://github.com/WebAssembly/wasi-crypto
 [Logging]: https://github.com/WebAssembly/wasi-logging
 [Machine Learning (wasi-nn)]: https://github.com/WebAssembly/wasi-nn

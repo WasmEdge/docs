@@ -8,14 +8,14 @@ After installing WasmEdge, you can use the `wasmedge` CLI to execute WASM files.
 
 The `wasmedge` binary is a command line interface (CLI) program that runs WebAssembly programs.
 
-- If the WebAssembly program contains a `main()` function, `wasmedge` would execute it as a standalone program in the command mode.
+- In command mode, `wasmedge` calls the exported `_start` function. It must take no parameters and return no values.
 - If the WebAssembly program contains one or more exported public functions, `wasmedge` could invoke individual functions in the reactor mode.
 
 By default, the `wasmedge` will execute WebAssembly programs in interpreter mode. If you want to accelerate the WASM execution, we recommend to [compile the WebAssembly with the AOT compiler](aot.md) first, and then execute the AOT-compiled `.so`, `.dylib`, `.dll`, or `.wasm` (universal output format) in AOT mode with the `--run-mode=aot` option.
 
 <!-- prettier-ignore -->
 :::note
-The original `wasmedgec` tool is changed to `wasmedge compile`. The [`wasmedge compile` CLI tool](aot.md) is the ahead-of-time compiler to compile the WebAssembly file into native code.
+Use [`wasmedge compile`](aot.md) to compile a WebAssembly file into native code. Builds with LLVM also provide the standalone `wasmedgec` executable.
 :::
 
 The `wasmedge` CLI supports the following subcommands:
@@ -61,7 +61,7 @@ The options of the `wasmedge` CLI tool are as follows:
 3. _(Optional)_ `--reactor`: Enable the reactor mode.
    - In the reactor mode, `wasmedge` runs a specified function exported by the WebAssembly program.
    - WasmEdge will execute the function whose name should be given in `ARG[0]`.
-   - If an exported function names `_initialize`, the function will be executed with the empty parameter at first.
+   - If the module exports `_initialize`, WasmEdge calls it with no arguments before invoking another export.
 4. _(Optional)_ `--dir`: Bind directories into WASI virtual filesystem.
    - Use `--dir guest_path:host_path` to bind the host path into the guest path in WASI virtual system.
    - Use `--dir guest_path:host_path:readonly` for read-only access. Omit the suffix for read-write access.
@@ -81,6 +81,7 @@ The options of the `wasmedge` CLI tool are as follows:
    - Use `--time-limit MILLISECOND_TIME` to limit the execution time. Default value is `0` which specifies no limitation.
    - Use `--gas-limit GAS_LIMIT` to limit the execution cost.
    - Use `--memory-page-limit PAGE_COUNT` to set the limitation of pages(as size of 64 KiB) in every memory instance.
+   - In upstream builds with [table limits](https://github.com/WasmEdge/WasmEdge/pull/5584), `--table-size-limit ELEMENTS` caps the number of elements in each table (default 10,000,000).
    - Use `--stack-size-limit BYTES` to limit the call stack size of execution. Default value is `0` which specifies the engine default (8 MiB for the interpreter, and 512 KiB for the compiled code). Available since `0.18.0`.
 9. _(Optional)_ Execution mode:
    - Use `--run-mode=<interpreter|jit|aot|lazyjit>` to select the WASM execution engine (case-insensitive, default `interpreter`). Available since `0.17.0`.
@@ -123,14 +124,16 @@ The options of the `wasmedge` CLI tool are as follows:
     - Use `--disable-exception-handling` to disable the [Exception Handling](https://github.com/WebAssembly/exception-handling) proposal (Default `ON`).
     - Use `--disable-memory64` to disable the [Memory64](https://github.com/WebAssembly/memory64) proposal (Default `ON`).
     - Use `--enable-threads` to enable the [Threads](https://github.com/webassembly/threads) proposal (Default `OFF`).
-    - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](https://github.com/WebAssembly/wide-arithmetic) proposal (Default `OFF`).
-    - Use `--enable-component` to enable the [Component Model](https://github.com/WebAssembly/component-model) proposal (Default `OFF`, loader and validator phase only).
+    - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](../wasmedge/extensions/wide-arithmetic.md) proposal in upstream development builds. WasmEdge 0.18.1 does not recognize this option.
+    - Use `--enable-component` to enable experimental [Component Model](https://github.com/WebAssembly/component-model) support (default `OFF`).
     - Use `--enable-all` to enable ALL proposals above.
 11. _(Optional)_ Other options:
+    - Use `--forbidden-plugin NAME` to exclude a plugin from the VM.
     - Use `--allow-af-unix` to allow the WASI socket functions to use UNIX domain sockets (`AF_UNIX`).
     - Use `--enable-coredump` to write a coredump file named `coredump.<UNIX timestamp>` to the current directory when the WebAssembly program traps. Coredumps are only generated in the interpreter mode; in the other run modes the option is ignored with a warning.
     - Use `--coredump-for-wasmgdb` to write the coredump in the format expected by the [wasmgdb](https://github.com/xtuc/wasm-coredump/tree/main/bin/wasmgdb) debugger instead of the [WebAssembly tool conventions](https://github.com/WebAssembly/tool-conventions/blob/main/Coredump.md) format. This option also enables `--enable-coredump`.
 12. WASM file (`/path/to/wasm/file`).
+   - In upstream development builds with the [experimental WAT loader](https://github.com/WasmEdge/WasmEdge/commit/c90782a9a297ea37e069aaf545569b67a6e4f940) enabled at build time (`WASMEDGE_BUILD_WAT=ON`), pass `--enable-wat` to read a core module in text format. WasmEdge 0.18.1 requires a binary input.
 13. _(Optional)_ `ARG` command line arguments array.
     - In reactor mode, the first argument will be the function name, and the arguments after `ARG[0]` will be parameters of wasm function `ARG[0]`.
     - In command mode, the arguments will be the command line arguments of the WASI `_start` function. They are also known as command line arguments(`argv`) for a standalone C/C++ program.
@@ -312,76 +315,8 @@ The output will be:
 Hello 1 2 3
 ```
 
-The [qjs_tf.wasm](https://github.com/WasmEdge/WasmEdge/raw/master/examples/wasm/js/qjs_tf.wasm) is a JavaScript interpreter with [WasmEdge Tensorflow extension](https://www.secondstate.io/articles/wasi-tensorflow/) compiled into WebAssembly. To run [qjs_tf.wasm](https://github.com/WasmEdge/WasmEdge/raw/master/examples/wasm/js/qjs_tf.wasm), you must use the `wasmedge-tensorflow-lite` CLI tool, which is a build of WasmEdge with Tensorflow-Lite extension built-in. You can download a full [Tensorflow-based JavaScript example](https://github.com/second-state/wasmedge-quickjs/tree/main/example_js/tensorflow_lite_demo) to classify images.
-
-```bash
-# Download the Tensorflow example
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/aiy_food_V1_labelmap.txt
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/food.jpg
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/lite-model_aiy_vision_classifier_food_V1_1.tflite
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/main.js
-
-$ wasmedge-tensorflow-lite --dir .:. qjs_tf.wasm main.js
-label: Hot dog
-confidence: 0.8941176470588236
-```
+For image classification, use the [QuickJS WASI-NN example](../../develop/javascript/tensorflow.md) with the TensorFlow Lite backend.
 
 ## Docker images for the CLI tools
 
-The Docker images in this section are mostly used for development purposes. They allow you to use WasmEdge tools in containerized Linux environments. If you want to containerize WASM apps, check out [this](../getting-started/quick_start_docker.md) section.
-
-The `wasmedge/slim:{version}` Docker images provide a slim WasmEdge images built with [DockerSlim](https://dockersl.im) every releases.
-
-- Image `wasmedge/slim-runtime:{version}` includes only WasmEdge runtime with `wasmedge` command.
-- Image `wasmedge/slim:{version}` includes the following command line utilities:
-  - `wasmedge`
-  - `wasmedge compile`
-- Image `wasmedge/slim-tf:{version}` includes the following command line utilities (DEPRECATED after 0.13.0):
-  - `wasmedge`
-  - `wasmedge compile`
-  - `wasmedge-tensorflow-lite`
-  - `wasmedge-tensorflow`
-  - `show-tflite-tensor`
-- The working directory of the release docker image is `/app`.
-
-### Dockerslim Examples
-
-After pulling the docker image successfully, you could use `wasmedge compile` and `wasmedge` to aot compile the wasm file and run the wasm app.
-
-```bash
-$ docker pull wasmedge/slim:{{ wasmedge_version }}
-
-$ docker run -it --rm -v $PWD:/app wasmedge/slim:{{ wasmedge_version }} wasmedge compile hello.wasm hello.aot.wasm
-[2022-07-07 08:15:49.154] [info] compile start
-[2022-07-07 08:15:49.163] [info] verify start
-[2022-07-07 08:15:49.169] [info] optimize start
-[2022-07-07 08:15:49.808] [info] codegen start
-[2022-07-07 08:15:50.419] [info] output start
-[2022-07-07 08:15:50.421] [info] compile done
-[2022-07-07 08:15:50.422] [info] output start
-
-$ docker run -it --rm -v $PWD:/app wasmedge/slim:{{ wasmedge_version }} wasmedge --run-mode=aot hello.aot.wasm world
-hello
-world
-```
-
-Use `wasmedge-tensorflow-lite` ([link](https://github.com/WasmEdge/WasmEdge/tree/master/examples/js)):
-
-<!-- prettier-ignore -->
-:::note
-The `WasmEdge-tensorflow-tools` has been deprecated after the 0.12.1 version. We'll update to use the WasmEdge plug-in in the future.
-:::
-
-```bash
-$ docker pull wasmedge/slim-tf:0.12.1
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/aiy_food_V1_labelmap.txt
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/food.jpg
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/lite-model_aiy_vision_classifier_food_V1_1.tflite
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/main.js
-
-$ docker run -it --rm -v $PWD:/app wasmedge/slim-tf:0.12.1 wasmedge-tensorflow-lite --dir .:. qjs_tf.wasm main.js
-label:
-Hot dog
-confidence:
-0.8941176470588236
-```
+The [DockerSlim examples](../../develop/deploy/kubernetes/docker-slim.md) use tags published for older WasmEdge releases. To run a Wasm container with Docker Desktop, see the [Docker quick start](../getting-started/quick_start_docker.md).

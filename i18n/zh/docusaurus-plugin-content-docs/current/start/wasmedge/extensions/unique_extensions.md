@@ -17,7 +17,7 @@ sidebar_position: 3
 
 此外，网络套接字 API 还允许我们在 WasmEdge 的 JavaScript 运行时中支持 Node.js API，包括 `server` 和 `fetch()`。
 
-通过其对 WASI-NN API 的支持，WasmEdge 可以支持用于 AI 推理的 Rust 和 JavaScript 应用程序。来自流行 AI 框架（如 Tensorflow、PyTorch 和 OpenVINO）的模型[都已经得到了支持](https://github.com/second-state/WasmEdge-WASINN-examples)。
+通过其对 WASI-NN API 的支持，WasmEdge 可以支持用于 AI 推理的 Rust 和 JavaScript 应用程序。来自流行 AI 框架（如 TensorFlow Lite、PyTorch 和 OpenVINO）的模型[都已经得到了支持](https://github.com/second-state/WasmEdge-WASINN-examples)。
 
 ## 可用扩展
 

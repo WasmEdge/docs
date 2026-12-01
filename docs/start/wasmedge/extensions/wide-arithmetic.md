@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Wide Arithmetic
 
-WasmEdge supports the [WebAssembly Wide Arithmetic proposal](https://github.com/WebAssembly/wide-arithmetic) starting from version `0.19.0`. The proposal adds instructions that produce 128-bit results from 64-bit values, which helps big-integer and cryptography code avoid emulating carries and wide products with several instructions.
+WasmEdge supports the [WebAssembly Wide Arithmetic proposal](https://github.com/WebAssembly/wide-arithmetic) in development builds from `master`. The proposal adds instructions that produce 128-bit results from 64-bit values, which helps big-integer and cryptography code avoid emulating carries and wide products with several instructions.
 
 ## What is Wide Arithmetic?
 
@@ -23,7 +23,7 @@ The proposal is disabled by default. Enable it with the `--enable-wide-arithmeti
 
 ## Prerequisites
 
-- WasmEdge `0.19.0` or later. See the [installation guide](https://github.com/WasmEdge/docs/blob/main/docs/start/install.md).
+- A WasmEdge build from `master` that includes the [Wide Arithmetic CLI option](https://github.com/WasmEdge/WasmEdge/pull/5550). For WasmEdge 0.18.x users, follow the [build from source guide](/contribute/source/build_from_src) to try this example.
 - [`wasm-tools`](https://github.com/bytecodealliance/wasm-tools), to compile `.wat` source files to `.wasm`. See the [Garbage Collection guide](gc.md#prerequisites) for installation steps.
 
 ## Example
