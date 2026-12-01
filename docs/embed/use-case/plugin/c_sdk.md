@@ -32,12 +32,12 @@ Once plug-ins are loaded, developers can list the loaded plug-in names using the
 
 ```c
 WasmEdge_PluginLoadWithDefaultPaths();
-printf("Number of loaded plug-ins: %d\n", WasmEdge_PluginListPluginsLength());
+printf("Number of loaded plug-ins: %u\n", WasmEdge_PluginListPluginsLength());
 
 WasmEdge_String Names[20];
 uint32_t NumPlugins = WasmEdge_PluginListPlugins(Names, 20);
-for (int I = 0; I < NumPlugins; I++) {
-  printf("Plug-in %d name: %s\n", I, Names[I].Buf);
+for (uint32_t I = 0; I < NumPlugins && I < 20; I++) {
+  printf("Plug-in %u name: %s\n", I, Names[I].Buf);
 }
 ```
 
@@ -65,20 +65,20 @@ With the plug-in context, developers can create module instances by providing th
 /* List the available host modules in the plug-in. */
 WasmEdge_String Names[20];
 uint32_t ModuleLen = WasmEdge_PluginListModule(PluginCxt, Names, 20);
-for (uint32_t I = 0; I < ModuleLen; I++) {
+for (uint32_t I = 0; I < ModuleLen && I < 20; I++) {
   /* Will print the available host module names in the plug-in. */
   printf("%s\n", Names[I].Buf);
 }
 /* Will print here for the WASI-Crypto plug-in here:
- * wasi_ephemeral_crypto_asymmetric_common
- * wasi_ephemeral_crypto_common
- * wasi_ephemeral_crypto_kx
- * wasi_ephemeral_crypto_signatures
- * wasi_ephemeral_crypto_symmetric
+ * wasi_crypto_asymmetric_common
+ * wasi_crypto_common
+ * wasi_crypto_kx
+ * wasi_crypto_signatures
+ * wasi_crypto_symmetric
  */
 
 /* Create a module instance from the plug-in by the module name. */
-const char ModuleName[] = "wasi_ephemeral_crypto_common";
+const char ModuleName[] = "wasi_crypto_common";
 WasmEdge_String NameString =
     WasmEdge_StringWrap(ModuleName, strlen(ModuleName));
 WasmEdge_ModuleInstanceContext *ModCxt =
