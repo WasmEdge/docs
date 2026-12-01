@@ -1,39 +1,22 @@
-module.exports = function envPlugin(options = {}) {
+module.exports = function envPlugin() {
+  const versions = {
+    wasmedge_version: process.env.WASMEDGE_VERSION,
+    wasmedge_go_version: process.env.WASMEDGE_GO_VERSION,
+  };
 
-    const replaceEnv = (value) => {
-        const matchList = [...value.matchAll(/\{\{(.+?)}}/g)]
-        if (matchList && matchList.length > 0) {
-            matchList.forEach((item) => {
-                if (item) {
-                    let [matchStr, name] = item;
-                    name = name.replaceAll(" ", "").toUpperCase()
-                    if (process.env[name]) {
-                        value = value.replaceAll(matchStr, process.env[name])
-                    }
-                }
-            })
-        }
-        return value
+  function replaceVersions(node) {
+    for (const key of ['value', 'url', 'title', 'alt']) {
+      if (typeof node[key] === 'string') {
+        node[key] = node[key].replace(
+          /\{\{\s*(wasmedge(?:_go)?_version)\s*\}\}/gi,
+          (placeholder, name) => versions[name.toLowerCase()] || placeholder,
+        );
+      }
     }
+    if (node.children) {
+      node.children.forEach(replaceVersions);
+    }
+  }
 
-    return (tree) => {
-        tree.children = tree.children.map((node) => {
-            if (
-                node.children && node.children.length && node.children.length > 0
-            ) {
-                node.children = node.children.map(item => {
-                    try {
-                        Object.keys(item).map(key => {
-                            item[key] = replaceEnv(item[key])
-                        })
-                    } catch (_) {
-                    }
-                    return item
-                })
-            } else if (node["type"] === 'code' && node["value"]) {
-                node["value"] = replaceEnv(node["value"])
-            }
-            return node;
-        });
-    };
+  return replaceVersions;
 };
