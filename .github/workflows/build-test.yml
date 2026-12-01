@@ -34,27 +34,15 @@ jobs:
   Build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 16.18.0
+          node-version: '26'
           cache: 'npm'
 
-      - name: Cache NPM Dependencies
-        id: cache-npm
-        uses: actions/cache@v3
-        env:
-          cache-name: cache-node-modules
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
-
-      - name: Check Cache
-        if: ${{ steps.cache-npm.outputs.cache-hit != 'true' }}
-        run: npm i
+      - name: Install dependencies
+        run: npm ci
 
       - name: Build
-        run: |
-          npm install 
-          npm run build
+        run: npm run build
