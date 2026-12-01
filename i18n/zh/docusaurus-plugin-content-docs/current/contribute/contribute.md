@@ -114,7 +114,7 @@ The WasmEdge is developed on Ubuntu 20.04 to take advantage of advanced LLVM fea
 
 Our development environment requires `libLLVM-12` and `>=GLIBCXX_3.4.26`.
 
-If you use an operating system older than Ubuntu 20.04, please use our [special docker image] to build WasmEdge. If you are looking for the pre-built binaries for the older operating system, we also provide several pre-built binaries based on the `manylinux2014` distribution.
+在 Linux 上从源码构建时，请参阅[用于构建 WasmEdge 的 Docker 镜像](source/docker.md)。旧版本的预编译二进制文件可以从相应的 [WasmEdge 发布页面](https://github.com/WasmEdge/WasmEdge/releases)下载。
 
 To build WasmEdge from the source, please refer to: [Build WasmEdge from source](/category/build-wasmedge-from-source).
 

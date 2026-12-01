@@ -61,7 +61,6 @@ WasmEdge 目前支持：
 - [Android](/category/build-and-run-wasmedge-on-android)
 - [seL4 RTOS](../../contribute/source/os/sel4.md)
 - [OpenWrt](../../contribute/source/os/openwrt.md)
-- [OpenHarmony](../../contribute/source/os/openharmony.md)
 - [Raspberry Pi](../../contribute/source/os/raspberrypi.md)
 - [RISC-V(WIP)](../../contribute/source/os/riscv64.md)
 - [S390x](../../contribute/source/os/s390x.md)

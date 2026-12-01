@@ -12,7 +12,7 @@ sidebar_position: 1
 
 - [无服务器 SaaS（软件即服务）](/category/serverless-platforms) 函数使用户可以在不运营自己的 API 回调服务器的情况下扩展和自定义其 SaaS 体验。无服务器函数可以嵌入到 SaaS 中，或者驻留在与 SaaS 服务器相邻的边缘服务器上。开发人员可以简单地上传函数来响应 SaaS 事件或连接 SaaS API。
 
-- [智能设备应用](./wasm-smart-devices.md) 可以将 WasmEdge 嵌入为中间件运行时，用于在 UI 上呈现交互式内容、连接原生设备驱动程序，并访问专门的硬件功能（例如，用于 AI 推断的 GPU）。与本地编译的机器码相比，WasmEdge 运行时的优势包括安全性、安全性、可移植性、可管理性和开发者生产力。WasmEdge 可在 Android、OpenHarmony 和 seL4 RTOS 设备上运行。
+- [智能设备应用](./wasm-smart-devices.md) 可以将 WasmEdge 嵌入为中间件运行时，用于在 UI 上呈现交互式内容、连接原生设备驱动程序，并访问专门的硬件功能（例如，用于 AI 推断的 GPU）。与本地编译的机器码相比，WasmEdge 运行时的优势包括安全性、安全性、可移植性、可管理性和开发者生产力。WasmEdge 可在 Android 和 seL4 RTOS 设备上运行。
 
 - WasmEdge 可以支持高性能的领域特定语言（DSL），或者作为一个云原生的 JavaScript 运行时，通过嵌入 JS 执行引擎或解释器。
 

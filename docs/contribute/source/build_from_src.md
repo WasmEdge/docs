@@ -12,7 +12,6 @@ Please follow this guide to build and test WasmEdge from the source code.
 - [Android](/category/build-and-run-wasmedge-on-android)
 - [OpenWrt](os/openwrt.md)
 - [RISC-V](os/riscv64.md)
-- [OpenHarmony](os/openharmony.md)
 - [seL4](os/sel4)
 - [Raspberry Pi](os/raspberrypi.md)
 - [S390x](os/s390x.md)
