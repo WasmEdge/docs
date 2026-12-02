@@ -1,37 +1,94 @@
-/**
- * CSS files with the .module.css suffix will be treated as CSS modules
- * and scoped locally.
- */
-
-.heroBanner {
-  padding: 4rem 0;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
+.home {
+  --home-accent: #5142be;
+  --home-muted: #4f5263;
+  --home-rule: #d9d9e4;
+  --home-tint: #f6f5fb;
+  width: min(100%, 74rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 4rem) var(--ifm-spacing-horizontal) 2.5rem;
 }
 
-@media screen and (width <= 996px) {
-  .heroBanner {
-    padding: 2rem;
-  }
+:global([data-theme='dark']) .home {
+  --home-accent: #b4aaff;
+  --home-muted: #c0bfcc;
+  --home-rule: #484552;
+  --home-tint: #28272f;
 }
 
-.buttons {
+.header {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-.cncfLogo {
-  height: 90px;
+.header h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2rem, 4.5vw, 3.75rem);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
 }
 
-@media screen and (width <= 768px) {
-  .cncfLogo {
-    height: 64px;
+.header p {
+  max-width: 47rem;
+  margin: 0;
+  color: var(--home-muted);
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+}
+
+.mark {
+  width: clamp(3.5rem, 8vw, 5.5rem);
+  height: auto;
+  flex: none;
+}
+
+.resources {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin: 2.25rem 0 1.5rem;
+  border-block: 1px solid var(--home-rule);
+  padding: 1.5rem 0;
+}
+
+.resources h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.resources ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resources li + li {
+  margin: 0;
+}
+
+.resources a {
+  color: var(--home-accent);
+}
+
+.projectLink {
+  color: var(--home-muted);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+@media (width <= 700px) {
+  .mark {
+    display: none;
   }
-}
 
-div.homepageCNCFLogo {
-  text-align: center;
+  .resources {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
 }

@@ -3,20 +3,20 @@
     "message": "WasmEdge",
     "description": "The title in the navbar"
   },
-  "item.label.Develop": {
-    "message": "Develop",
-    "description": "Navbar item with label Develop"
+  "item.label.CLI": {
+    "message": "CLI（命令行）",
+    "description": "Navbar item with label CLI"
   },
-  "item.label.Embed": {
-    "message": "Embed",
-    "description": "Navbar item with label Embed"
+  "item.label.C API & SDKs": {
+    "message": "C API 与 SDK",
+    "description": "Navbar item with label C API & SDKs"
   },
-  "item.label.Extend": {
-    "message": "Extend",
-    "description": "Navbar item with label Extend"
+  "item.label.Containers & Kubernetes": {
+    "message": "容器与 Kubernetes",
+    "description": "Navbar item with label Containers & Kubernetes"
   },
-  "item.label.GitHub": {
-    "message": "GitHub",
-    "description": "Navbar item with label GitHub"
+  "item.label.Contribute": {
+    "message": "参与贡献",
+    "description": "Navbar item with label Contribute"
   }
 }

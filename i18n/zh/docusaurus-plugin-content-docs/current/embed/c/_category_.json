@@ -1,8 +1,9 @@
 {
-  "label": "C SDK for Embedding WasmEdge",
+  "label": "C API",
   "position": 4,
   "link": {
     "type": "generated-index",
-    "description": "In this chapter, we will learn how to embed WasmEdge with the C API."
+    "description": "Link WasmEdge into a C program, call Wasm functions and use host modules.",
+    "slug": "/category/c-sdk-for-embedding-wasmedge"
   }
 }

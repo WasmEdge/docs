@@ -6,6 +6,13 @@ const { default: remarkDeflist } = require('remark-deflist');
 
 require('dotenv').config();
 
+const taskLinks = [
+    { label: 'CLI', to: '/start/cli-quickstart' },
+    { label: 'C API & SDKs', to: '/embed/overview' },
+    { label: 'Containers & Kubernetes', to: '/develop/deploy/intro' },
+    { label: 'Contribute', to: '/contribute/overview' },
+];
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
     title: 'WasmEdge Developer Guides',
@@ -125,27 +132,8 @@ const config = {
                     src: 'img/logo.svg',
                 },
                 items: [
+                    ...taskLinks.map(link => ({ ...link, position: 'left' })),
                     {
-                        type: 'doc',
-                        docId: 'start/overview',
-                        position: 'left',
-                        label: 'Getting Started',
-                    }, {
-                        type: 'doc',
-                        docId: 'develop/overview',
-                        position: 'left',
-                        label: 'Develop',
-                    }, {
-                        type: 'doc',
-                        docId: 'embed/overview',
-                        position: 'left',
-                        label: 'Embed',
-                    }, {
-                        type: 'doc',
-                        docId: 'contribute/overview',
-                        position: 'left',
-                        label: 'Extend',
-                    }, {
                         type: 'localeDropdown',
                         position: 'right',
                         dropdownItemsBefore: [],
@@ -175,22 +163,9 @@ const config = {
                     {
                         title: 'Docs',
                         items: [
-                            {
-                                label: 'Getting Started',
-                                to: '/start/overview',
-                            },
-                            {
-                                label: 'Develop',
-                                to: '/develop/overview',
-                            },
-                            {
-                                label: 'Embeds',
-                                to: '/embed/overview',
-                            },
-                            {
-                                label: 'Contribute',
-                                to: '/contribute/overview',
-                            }
+                            ...taskLinks,
+                            { label: 'Write a Wasm application', to: '/develop/overview' },
+                            { label: 'About WasmEdge', to: '/start/overview' },
                         ],
                     }, {
                         title: 'Resources',

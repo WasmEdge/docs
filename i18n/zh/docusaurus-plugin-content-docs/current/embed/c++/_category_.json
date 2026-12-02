@@ -1,8 +1,9 @@
 {
-  "label": "C++ SDK for Embedding WasmEdge",
+  "label": "C++ SDK",
   "position": 9,
   "link": {
     "type": "generated-index",
-    "description": "In this chapter, we will learn how to Embed WasmEdge in your C++ host applications."
+    "description": "Call Wasm functions from a C++ application.",
+    "slug": "/category/c-sdk-for-embedding-wasmedge-1"
   }
 }

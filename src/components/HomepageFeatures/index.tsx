@@ -1,83 +1,109 @@
 import React from 'react';
-import clsx from 'clsx';
+import Translate from '@docusaurus/Translate';
 import Link from '@docusaurus/Link';
-import Programmable from '@site/static/img/programmable.svg';
-import WebAssembly from '@site/static/img/WebAssembly.svg';
-import Lowcode from '@site/static/img/lowcode.svg';
 import styles from './styles.module.css';
 
-const FeatureList = [
-  {
-    id: 0,
-    title: 'Develop Wasm applications',
-    LinkUrl: '/develop/overview',
-    Svg: Programmable,
-    description: (
-      <>
-        Develop Wasm apps in Rust, JavaScript, Go, and Python. Those apps are
-        compiled into Wasm and run inside the WasmEdge sandbox.
-      </>
-    ),
-  },
-  {
-    id: 1,
-    title: 'Embed Wasm functions into a host',
-    LinkUrl: '/embed/overview',
-    Svg: WebAssembly,
-    description: (
-      <>
-        The host app could be written in Rust, C/C++, Go, and Java. Wasm
-        functions are plugged in without re-compiling the host.
-      </>
-    ),
-  },
-  {
-    id: 2,
-    title: 'Extend WasmEdge',
-    LinkUrl: '/contribute/overview',
-    Svg: Lowcode,
-    description: (
-      <>
-        Create WasmEdge extensions and plugins in Rust and C/C++. Contribute to
-        the WasmEdge project.
-      </>
-    ),
-  },
-];
+type TaskCardProps = {
+  to: string;
+  title: React.ReactNode;
+  description: React.ReactNode;
+  children: React.ReactNode;
+};
 
-function Feature({
-  Svg,
-  LinkUrl,
-  title,
-  description,
-}: (typeof FeatureList)[number]) {
+function TaskCard({ to, title, description, children }: TaskCardProps) {
   return (
-    <div className={clsx('col col--4')}>
-      <div className="text--center">
-        <Svg className={styles.featureSvg} role="img" />
-      </div>
-      <div className={`${styles.hoverStyle} text--center padding-horiz--md`}>
-        <div style={{ display: 'flex' }}>
-          <Link to={LinkUrl}>
-            <h3>{title}</h3>
-          </Link>
-        </div>
-        <p>{description}</p>
-      </div>
-    </div>
+    <section className={styles.card}>
+      <h2>
+        <Link to={to}>
+          {title}
+          <span aria-hidden="true" className={styles.arrow}>
+            →
+          </span>
+        </Link>
+      </h2>
+      <p>{description}</p>
+      <ul>{children}</ul>
+    </section>
   );
 }
 
 export default function HomepageFeatures() {
   return (
-    <section className={styles.features}>
-      <div className="container">
-        <div className="row">
-          {FeatureList.map((feature) => (
-            <Feature key={feature.id} {...feature} />
-          ))}
-        </div>
-      </div>
-    </section>
+    <div className={styles.cards}>
+      <TaskCard
+        to="/start/cli-quickstart"
+        title={<Translate id="home.cli.title">Run Wasm from the CLI</Translate>}
+        description={
+          <Translate id="home.cli.description">
+            Install the runtime and run a .wasm file in your terminal.
+          </Translate>
+        }>
+        <li>
+          <Link to="/start/install">
+            <Translate id="home.cli.install">Installation</Translate>
+          </Link>
+        </li>
+        <li>
+          <Link to="/start/use-plugins">
+            <Translate id="home.cli.plugins">Use plug-ins</Translate>
+          </Link>
+        </li>
+        <li>
+          <Link to="/start/build-and-run/cli">
+            <Translate id="home.cli.reference">CLI reference</Translate>
+          </Link>
+        </li>
+      </TaskCard>
+      <TaskCard
+        to="/embed/overview"
+        title={
+          <Translate id="home.sdk.title">Embed WasmEdge in an app</Translate>
+        }
+        description={
+          <Translate id="home.sdk.description">
+            Call a Wasm function from your application using the C API or a
+            language SDK.
+          </Translate>
+        }>
+        <li>
+          <Link to="/embed/c/intro">C API</Link>
+        </li>
+        <li>
+          <Link to="/embed/rust/intro">Rust</Link>
+        </li>
+        <li>
+          <Link to="/embed/go/intro">Go</Link>
+        </li>
+        <li>
+          <Link to="/embed/c++/intro">C++</Link>
+        </li>
+      </TaskCard>
+      <TaskCard
+        to="/develop/deploy/intro"
+        title={
+          <Translate id="home.containers.title">
+            Deploy with containers
+          </Translate>
+        }
+        description={
+          <Translate id="home.containers.description">
+            Run a Wasm workload with your container tools or deploy it to a
+            cluster.
+          </Translate>
+        }>
+        <li>
+          <Link to="/develop/deploy/docker_wasm">Docker</Link>
+        </li>
+        <li>
+          <Link to="/develop/deploy/podman">Podman</Link>
+        </li>
+        <li>
+          <Link to="/develop/deploy/oci-runtime/crun">crun</Link>
+        </li>
+        <li>
+          <Link to="/develop/deploy/kubernetes/overview">Kubernetes</Link>
+        </li>
+      </TaskCard>
+    </div>
   );
 }

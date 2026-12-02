@@ -1,8 +1,9 @@
 {
-  "label": "开始使用 WasmEdge",
+  "label": "Platform quick starts",
   "position": 3,
   "link": {
     "type": "generated-index",
-    "description": "在本章中，我们将向你展示如何快速启动和运行 WasmEdge。"
+    "description": "Run a first application using one of the platform guides.",
+    "slug": "/category/getting-started-with-wasmedge"
   }
 }

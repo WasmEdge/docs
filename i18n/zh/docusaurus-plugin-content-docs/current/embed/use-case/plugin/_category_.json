@@ -1,8 +1,9 @@
 {
-  "label": "Plugin-User Guide",
+  "label": "Load plug-ins from an SDK",
   "position": 7,
   "link": {
     "type": "generated-index",
-    "description": "We will learn how to use WasmEdge Plugin System."
+    "description": "Load existing WasmEdge plug-ins in your host language.",
+    "slug": "/category/plugin-user-guide"
   }
 }

@@ -1,8 +1,9 @@
 {
-  "label": "Kubernetes Use Cases",
+  "label": "Kubernetes",
   "position": 7,
   "link": {
     "type": "generated-index",
-    "description": "In this chapter, we will discuss how popular software applications embed WasmEdge to support extended functionalities."
+    "description": "Configure a cluster or deploy a workload on nodes with WasmEdge.",
+    "slug": "/category/kubernetes-use-cases"
   }
 }
