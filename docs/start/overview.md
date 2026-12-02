@@ -14,7 +14,7 @@ This chapter will introduce how to install and get started with WasmEdge.
 We will cover the following content:
 
 - [Install and Uninstall WasmEdge](install.md)
-- [Getting Started](/category/getting-started-with-wasmEdge)
+- [Getting Started](/category/getting-started-with-wasmedge)
 - Introduce the [WasmEdge Runtime](/category/what-is-wasmedge)
 - Usages of [Running WasmEdge](/category/running-with-wasmedge)
 - [Frequently Asked Question](faq.md)

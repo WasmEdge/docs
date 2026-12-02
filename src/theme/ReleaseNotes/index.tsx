@@ -1,38 +1,37 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import classNames from 'classnames';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import styles from './styles.module.css';
 
-export default function App(props) {
-  const [releaseNotes, setReleaseNotes] = useState<any>();
-  let contents: string[];
+type Release = { number: string; notes: string };
+
+export default function ReleaseNotes({ url }: { url: string }) {
+  const [releaseNotes, setReleaseNotes] = useState<Release[]>();
 
   useEffect(() => {
-    // eslint-disable-next-line react/destructuring-assignment
-    fetch(props.url)
-      .then((response) => response.text())
-      .then((result: any) => {
-        // eslint-disable-next-line no-param-reassign
-        result = result
-          .split('## ')
-          .filter((item: string | string[]) => !item.includes('# Changelog'))
-          .map((version: string) => {
-            let number: string;
-            // eslint-disable-next-line react-hooks/exhaustive-deps
-            [...contents] = version.split('\n');
-            const joinedContents = contents.join('\n');
-            return {
-              number: number.replace(/\\\[|\]/g, ''),
-              notes: joinedContents,
-            };
+    const controller = new AbortController();
+    fetch(url, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(response.statusText);
+        return response.text();
+      })
+      .then((changelog) => {
+        const releases = changelog
+          .split(/^#{1,3} (?=\[?v?\d+\.)/m)
+          .slice(1)
+          .map((section) => {
+            const [heading, ...lines] = section.split(/\r?\n/);
+            return { number: heading, notes: lines.join('\n') };
           })
           .filter(({ number }) => !number.includes('Not Published'));
-        setReleaseNotes(result);
+        setReleaseNotes(releases);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setReleaseNotes([]);
       });
-    // eslint-disable-next-line react/destructuring-assignment
-  }, [props.url]);
+    return () => controller.abort();
+  }, [url]);
 
   return (
     <BrowserOnly fallback={<div>Release notes not supported</div>}>
@@ -40,11 +39,13 @@ export default function App(props) {
         if (!releaseNotes) {
           return <h2>Loading release notes...</h2>;
         }
+        if (releaseNotes.length === 0) {
+          return <p>Release notes unavailable.</p>;
+        }
         return (
           <div>
-            {releaseNotes.map((version: any, index: React.Key) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <details open={index === 0} key={index}>
+            {releaseNotes.map((version, index) => (
+              <details open={index === 0} key={version.number}>
                 <summary className={classNames(styles.summary)}>
                   <h3>{version.number}</h3>
                 </summary>

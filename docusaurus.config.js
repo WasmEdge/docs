@@ -1,8 +1,8 @@
 // @ts-check
 // Note: type annotations allow type checking and IDEs autocompletion
 
-const lightCodeTheme = require('prism-react-renderer/themes/nightOwlLight');
-const darkCodeTheme = require('prism-react-renderer/themes/dracula');
+const { themes } = require('prism-react-renderer');
+const { default: remarkDeflist } = require('remark-deflist');
 
 require('dotenv').config();
 
@@ -13,7 +13,6 @@ const config = {
     url: 'https://wasmedge.org/',
     baseUrl: '/docs/',
     onBrokenLinks: 'throw',
-    onBrokenMarkdownLinks: 'warn',
 
     favicon: 'img/favicon.ico',
 
@@ -52,9 +51,10 @@ const config = {
             'classic',
             /** @type {import('@docusaurus/preset-classic').Options} */
             ({
+                blog: false,
                 docs: {
                     sidebarPath: require.resolve('./sidebars.js'),
-                    remarkPlugins: [import('remark-deflist'), require('./env-plugin')],
+                    remarkPlugins: [remarkDeflist, require('./env-plugin')],
                     // Please change this to your repo.
                     // Remove this to remove the "edit this page" links.
                     routeBasePath: '/',
@@ -250,8 +250,8 @@ const config = {
                 copyright: `Copyright © ${new Date().getFullYear()} WasmEdge. Built with Docusaurus. <br /> <a href="https://github.com/WasmEdge/docs/blob/main/CODE_OF_CONDUCT.md" target="_blank">Code of Conduct</a>`,
             },
             prism: {
-                theme: lightCodeTheme,
-                darkTheme: darkCodeTheme,
+                theme: themes.nightOwlLight,
+                darkTheme: themes.dracula,
                 additionalLanguages: ['rust', 'bash', 'typescript', 'csharp', 'lua', 'protobuf', 'powershell', 'toml', 'yaml', 'wasm', 'javascript', 'go'],
             },
         }),
@@ -261,7 +261,9 @@ const config = {
 const extendedConfig = {
     ...config,
     markdown: {
+        format: 'detect',
         mermaid: true,
+        hooks: { onBrokenMarkdownLinks: 'warn' },
     }
 };
 

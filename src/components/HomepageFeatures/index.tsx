@@ -1,8 +1,9 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
-/* eslint-disable global-require */
 import React from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
+import Programmable from '@site/static/img/programmable.svg';
+import WebAssembly from '@site/static/img/WebAssembly.svg';
+import Lowcode from '@site/static/img/lowcode.svg';
 import styles from './styles.module.css';
 
 const FeatureList = [
@@ -10,7 +11,7 @@ const FeatureList = [
     id: 0,
     title: 'Develop Wasm applications',
     LinkUrl: '/develop/overview',
-    Svg: require('@site/static/img/programmable.svg').default,
+    Svg: Programmable,
     description: (
       <>
         Develop Wasm apps in Rust, JavaScript, Go, and Python. Those apps are
@@ -22,7 +23,7 @@ const FeatureList = [
     id: 1,
     title: 'Embed Wasm functions into a host',
     LinkUrl: '/embed/overview',
-    Svg: require('@site/static/img/WebAssembly.svg').default,
+    Svg: WebAssembly,
     description: (
       <>
         The host app could be written in Rust, C/C++, Go, and Java. Wasm
@@ -34,7 +35,7 @@ const FeatureList = [
     id: 2,
     title: 'Extend WasmEdge',
     LinkUrl: '/contribute/overview',
-    Svg: require('@site/static/img/lowcode.svg').default,
+    Svg: Lowcode,
     description: (
       <>
         Create WasmEdge extensions and plugins in Rust and C/C++. Contribute to
@@ -44,7 +45,12 @@ const FeatureList = [
   },
 ];
 
-function Feature({ Svg, LinkUrl, title, description }) {
+function Feature({
+  Svg,
+  LinkUrl,
+  title,
+  description,
+}: (typeof FeatureList)[number]) {
   return (
     <div className={clsx('col col--4')}>
       <div className="text--center">
