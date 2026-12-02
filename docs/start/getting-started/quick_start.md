@@ -8,7 +8,7 @@ In this guide, we will walk you through how to quickly install and run the WasmE
 
 <!-- prettier-ignore -->
 :::note
-If you use Docker Desktop with Wasm workloads enabled, you can skip this and [get started here](quick_start_docker.md). For Fedora Linux / Red Hat Linux / OpenShift / Podman users, [get started here](quick_start_redhat.md).
+Docker Desktop has deprecated its [native Wasm workloads feature](https://docs.docker.com/desktop/features/wasm/) and plans to remove it in a future release. See [Run WasmEdge with Docker](../../develop/deploy/docker_wasm.md) to choose a container setup. If you already have Wasm workloads enabled, follow the [Docker Desktop quick start](quick_start_docker.md). Fedora, Red Hat Linux, OpenShift, and Podman users can follow the [Red Hat quick start](quick_start_redhat.md).
 :::
 
 We will cover the following examples:
@@ -152,6 +152,8 @@ To learn more about how to run JavaScript apps in WasmEdge.
 - [Web service client examples with fetch()](https://github.com/second-state/wasmedge-quickjs/blob/main/example_js/wasi_http_fetch.js)
 
 ## Next steps
+
+- [Run a Wasm application that needs a plug-in](../use-plugins.md).
 
 - Check out all available [WasmEdge CLI options](../build-and-run/cli.md) to explore WasmEdge's features.
 - Write WASM apps in your favorite languages, like [Rust](/category/develop-wasm-apps-in-rust), [C/C++](/category/develop-wasm-apps-in-cc), [JavaScript](/category/develop-wasm-apps-in-javascript), [Go](/category/develop-wasm-apps-in-go), and many other languages.

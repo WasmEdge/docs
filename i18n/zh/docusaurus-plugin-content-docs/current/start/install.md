@@ -8,7 +8,7 @@ sidebar_position: 2
 
 <!-- prettier-ignore -->
 :::note
-Docker Desktop 可以在启用 Wasm 工作负载时安装 WasmEdge shim。要使用此集成，请参阅 [Docker Desktop 快速入门](getting-started/quick_start_docker.md)。
+Docker Desktop 已弃用[原生 Wasm 工作负载功能](https://docs.docker.com/desktop/features/wasm/)，计划在后续版本中移除。要选择容器运行方式，请参阅[使用 Docker 运行 WasmEdge](../develop/deploy/docker_wasm.md)。 在仍支持此功能的 Docker Desktop 版本中，启用 Wasm 工作负载会安装 WasmEdge shim。请参阅 [Docker Desktop 快速入门](getting-started/quick_start_docker.md)运行工作负载。
 :::
 
 ## 安装
@@ -66,7 +66,7 @@ curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/insta
 
 <!-- prettier-ignore -->
 :::note
-WasmEdge 的 AI 插件，如用于 `WASI-NN` 插件的 `OpenVINO backend` 或 `PyTorch backend`，还依赖于 `OpenVINO` 或 `PyTorch` 运行时库的其他依赖项。请参阅[下一节](#安装_WasmEdge_插件和依赖)获取安装插件依赖项的命令。
+WasmEdge 的 AI 插件，如用于 `WASI-NN` 插件的 `OpenVINO backend` 或 `PyTorch backend`，还依赖于 `OpenVINO` 或 `PyTorch` 运行时库的其他依赖项。先从[官方插件目录](wasmedge/extensions/plugins.md#官方插件)查看兼容性表，确认所选版本的安装参数、预编译包及依赖项。
 :::
 
 ### Windows
@@ -127,7 +127,7 @@ WASI-Logging 自 0.14.1 起随运行时提供。可在[插件目录](wasmedge/ex
 
 ### WASI-NN 插件
 
-安装预编译 WASI-NN 插件时请选择一个后端。如需同时使用多个后端，可以[从源码构建](../contribute/source/plugin/wasi_nn.md)。
+请先从[官方插件目录](wasmedge/extensions/plugins.md#官方插件)核对所选版本的后端与发布平台。安装预编译 WASI-NN 插件时请选择一个后端。如需同时使用多个后端，可以[从源码构建](../contribute/source/plugin/wasi_nn.md)。
 
 #### Piper 后端的依赖项
 
@@ -204,7 +204,7 @@ sudo apt install openvino-2025.0.0
 
 [WASI-crypto](https://github.com/WebAssembly/wasi-crypto) 是 WASI 的密码学 API 提案。若要使用 WASI-Crypto 提案，请在[运行安装命令](#generic-linux-and-macos)时使用 `--plugins wasi_crypto` 参数。
 
-安装完成后，查看 [Rust 中的 WASI-Crypto](../develop/rust/wasicrypto.md)  章节了解如何运行 `WASI-crypto` 函数。
+安装完成后，查看 [Rust 中的 WASI-Crypto](../develop/rust/wasicrypto.md) 章节了解如何运行 `WASI-crypto` 函数。
 
 ### WasmEdge 图像插件
 

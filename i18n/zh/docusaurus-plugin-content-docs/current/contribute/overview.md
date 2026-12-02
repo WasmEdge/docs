@@ -1,38 +1,35 @@
 ---
 sidebar_position: 1
-displayed_sidebar: contributeSidebar
 ---
 
-# Contribute and Extend WasmEdge
+# 为 WasmEdge 做贡献
 
-Contribution is always welcome! The WebAssembly ecosystem is still in its early days. Hosted by CNCF, WasmEdge aims to become an open source “reference implementation” of WebAssembly and its edge-related extensions. WasmEdge is developed in the open, and is constantly being improved by our users, contributors, and maintainers. It is because of you that we can bring great software to the community. We are looking forward to working together with you!
+根据你想改善的内容选择第一项贡献。
 
-To help new contributors understand WasmEdge development workflow, this guide will include
+| 我想做什么 | 从这里开始 |
+| --- | --- |
+| 修复错误或改进运行时 | [选择一个议题](contribute.md#find-an-issue)，[从源码构建 WasmEdge](source/build_from_src.md)，然后[运行相关测试](test.md)。 |
+| 改进指南或翻译 | 选择一个页面并点击编辑链接。参阅[文档风格指南](../start/style_guide.md)，[在本地预览网站](https://github.com/WasmEdge/docs#setting-up-the-docs-locally)，然后按[文档仓库的贡献说明](https://github.com/WasmEdge/docs/blob/main/CONTRIBUTING.md)提交修改。 |
+| 报告问题 | 先搜索[已有议题](https://github.com/WasmEdge/WasmEdge/issues)，再[说明环境和复现步骤](contribute.md#ask-for-help)。如果是文档问题，请[在文档仓库提交议题](https://github.com/WasmEdge/docs/issues)。 |
+| 帮助其他用户 | [加入社区](community.md)，回答问题或参加项目会议。 |
+| 编写运行时插件 | 先[了解插件如何加载](plugin/intro.md)，选择 [C](plugin/develop_plugin_c.md)、[C++](plugin/develop_plugin_cpp.md) 或 [Rust](plugin/develop_plugin_rustsdk.md)，最后[测试插件](plugin/test_plugin.md)。 |
 
-- [Build WasmEdge and WasmEdge plug-in from source on different platforms](/category/build-wasmedge-from-source)
-- [WasmEdge Plug-in system introduction](/category/wasmedge-plugin-system)
-- [Test WasmEdge](test.md)
-- [WasmEdge Fuzzing](fuzzing.md)
-- [WasmEdge internal explanation](internal.md)
-- [WasmEdge installer system explanation](installer.md)
-- [contributing steps](contribute.md)
-- [WasmEdge release process](release.md)
-- [Join WasmEdge community](community.md)
+## 提交第一次修改 {#contribution-flow}
 
-## Ideas for contributions
+选定议题后，留言说明你计划做的修改。如果修改运行时，请在本地构建并测试受影响的功能。如果修改文档，请预览页面并检查链接。请求审核前，可参阅[拉取请求检查清单](contribute.md#pull-request-checklist)。
 
-If you're looking for something to contribute, we have issues
+### 为提交添加签署信息 {#signing-off-on-commits-developer-certificate-of-origin}
 
-- labeled with [`good first issue`](https://github.com/WasmEdge/WasmEdge/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), which are recommendations for developers to contribute to WasmEdge by working on some easy tasks. These tasks will help contributors to learn the WasmEdge development workflow.
+使用 `git commit -s` 添加带有姓名与电子邮件地址的 `Signed-off-by` 行，表明该贡献符合[开发者原创证明](https://developercertificate.org/)。
 
-- labeled with [`help wanted`](https://github.com/WasmEdge/WasmEdge/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22), for which are we need suggestions and opinions from the community.
+## 寻找感兴趣的任务 {#ideas-for-contributions}
 
-- [Roadmap](https://github.com/WasmEdge/WasmEdge/blob/master/docs/ROADMAP.md) for every year, which elaborates the new features in the coming days. You are also welcome to pick one.
+浏览[适合新人的议题](https://github.com/WasmEdge/WasmEdge/labels/good%20first%20issue)、[需要协助的议题](https://github.com/WasmEdge/WasmEdge/labels/help%20wanted)或[项目路线图](https://github.com/WasmEdge/WasmEdge/blob/master/docs/ROADMAP.md)。
 
-If you find something is missing, don't hesitate to create an issue and let us know. Again, WasmEdge is open in development.
+## 维护运行时
 
-## Mentoring
+进一步了解[运行时内部结构](internal.md)、[模糊测试](fuzzing.md)、[安装程序](installer.md)和[发布流程](release.md)。如需构建特定配置，请参阅[构建选项与插件列表](source/build_from_src.md)。
 
-WasmEdge maintainers can provide mentoring for WasmEdge, WebAssembly, C++, Rust, compiler, etc. If you are interested in fixing one open issue, just let us know by commenting under the issue. WasmEdge maintainers will reply to your question in time.
+## 导师指导 {#mentoring}
 
-Besides the regular GitHub issues, the WasmEdge project will participate in some open source mentoring projects like [Google Summer of Code (GSoC)](https://summerofcode.withgoogle.com/), [Google Season of Docs (GSoD)](https://developers.google.com/season-of-docs), [LFX Mentorship](https://mentorship.lfx.linuxfoundation.org/#projects_all), and [Open Source Promotion Plan (OSPP)](https://summer-ospp.ac.cn/). Join our [Discord server](https://discord.gg/U4B5sFTkFc) or follow [@realwasmedge](https://twitter.com/realwasmedge) on Twitter to get alerts on the application details.
+在感兴趣的议题中说明需要哪些指导。你也可以通过[社区渠道](community.md)了解指导项目，包括 [LFX Mentorship](https://mentorship.lfx.linuxfoundation.org/)。

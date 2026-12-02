@@ -4,7 +4,9 @@ sidebar_position: 4
 
 # Docker + WASM
 
-Docker Desktop can install the WasmEdge runtime through its Wasm workloads feature. That allows developers to build, share and run very lightweight containers (i.e., a `scratch` empty container with only the `.wasm` file without any Linux OS libraries or files) through Docker tools. Those "WASM containers" are fully OCI-compliant and hence can be managed by Docker Hub. They are cross-platform and can run on any OS / CPU Docker supports (the OS and CPU platform is `wasi/wasm`). But most importantly, they are 1/10 of the size of a comparable Linux container and start up in 1/10 of the time, as the WASM containers do not need to bundle and start Linux libraries and services.
+Docker Desktop has deprecated its [native Wasm workloads feature](https://docs.docker.com/desktop/features/wasm/) and plans to remove it in a future release. See [Run WasmEdge with Docker](../../develop/deploy/docker_wasm.md) to choose a container setup.
+
+This guide packages Wasm programs into OCI images, runs them on Docker Desktop with that feature enabled, and uses Compose to run them alongside Linux containers.
 
 Together with Docker's capability to containerize developer and deployment environments, you can create and deploy complex applications without installing any dependencies. For example, you could setup a complete Rust and WasmEdge development environment without installing either tool on your local dev machine. You can also deploy a complex WasmEdge app that needs to connect to a MySQL database without having to install MySQL locally.
 
@@ -16,7 +18,7 @@ In this guide, we will cover how to:
 
 ## Prerequisite
 
-In Docker Desktop settings, enable the containerd image store and **Enable Wasm** under **Beta features**, then apply the changes to install the WasmEdge shim. Docker has deprecated this feature. See [Docker’s Wasm workload instructions](https://docs.docker.com/desktop/features/wasm/).
+These examples require a Docker Desktop installation that still offers native Wasm workloads. In Docker Desktop settings, enable the containerd image store, select **Enable Wasm** under **Beta features**, and apply the changes to install the WasmEdge shim. See [Docker’s setup instructions](https://docs.docker.com/desktop/features/wasm/#turn-on-wasm-workloads).
 
 ![Docker config](docker_config.png)
 

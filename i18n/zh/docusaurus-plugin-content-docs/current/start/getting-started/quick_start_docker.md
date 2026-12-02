@@ -4,11 +4,13 @@ sidebar_position: 2
 
 # 使用 Docker 的快速入门
 
-在本指南中，我们将介绍如何在 Docker Desktop 中快速运行 WasmEdge 应用。由于整个开发和运行环境都由 Docker Desktop 管理，因此没有额外的依赖。
+以下示例使用 Docker Desktop 的原生 Wasm 工作负载功能运行已打包的 Wasm 应用。
 
 <!-- prettier-ignore -->
 :::note
-如果你没有使用 Docker Desktop，请[从这里开始](quick_start.md)。
+Docker Desktop 已弃用[原生 Wasm 工作负载功能](https://docs.docker.com/desktop/features/wasm/)，计划在后续版本中移除。要选择容器运行方式，请参阅[使用 Docker 运行 WasmEdge](../../develop/deploy/docker_wasm.md)。
+
+要运行本地 Wasm 文件，请参阅[命令行快速入门](../cli-quickstart.md)。
 :::
 
 我们将介绍以下示例。
@@ -21,7 +23,7 @@ sidebar_position: 2
 
 ## 环境
 
-在 Docker Desktop 设置中启用 containerd 镜像存储，在 **Beta features** 下勾选 **Enable Wasm**，然后应用更改以安装 WasmEdge shim。Docker 已弃用此功能。详见 [Docker 的 Wasm 工作负载说明](https://docs.docker.com/desktop/features/wasm/)。
+本页需要仍提供原生 Wasm 工作负载功能的 Docker Desktop 版本。在 Docker Desktop 设置中启用 containerd 镜像存储，在 **Beta features** 下勾选 **Enable Wasm**，然后应用更改以安装 WasmEdge shim。详见 [Docker 的设置说明](https://docs.docker.com/desktop/features/wasm/#turn-on-wasm-workloads)。
 
 ![Docker config](docker_config.png)
 

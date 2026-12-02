@@ -8,7 +8,7 @@ sidebar_position: 1
 
 <!-- prettier-ignore -->
 :::note
-如果你已在 Docker Desktop 中启用 Wasm 工作负载，则可以跳过这一部分，可以[在此开始](quick_start_docker.md)。对于 Fedora Linux / Red Hat Linux / OpenShift / Podman 用户，可以[在此开始](quick_start_redhat.md)。
+Docker Desktop 已弃用[原生 Wasm 工作负载功能](https://docs.docker.com/desktop/features/wasm/)，计划在后续版本中移除。要选择容器运行方式，请参阅[使用 Docker 运行 WasmEdge](../../develop/deploy/docker_wasm.md)。如果你已经启用了 Wasm 工作负载，请参阅 [Docker Desktop 快速入门](quick_start_docker.md)。Fedora、Red Hat Linux、OpenShift 和 Podman 用户可参阅 [Red Hat 快速入门](quick_start_redhat.md)。
 :::
 
 我们将涵盖以下示例：
@@ -152,6 +152,8 @@ Hello WasmEdge
 - [使用 fetch() 的 Web 服务客户端示例](https://github.com/second-state/wasmedge-quickjs/blob/main/example_js/wasi_http_fetch.js)
 
 ## 下一步
+
+- [在命令行运行依赖 WasmEdge 插件的应用](../use-plugins.md)。
 
 - 查看所有可用的[WasmEdge CLI选项](../build-and-run/cli.md)以探索 WasmEdge 的功能。
 - 用你喜欢的语言编写 WASM 应用，如 [Rust](/category/develop-wasm-apps-in-rust)、[C/C++](/category/develop-wasm-apps-in-cc)、[JavaScript](/category/develop-wasm-apps-in-javascript)、[Go](/category/develop-wasm-apps-in-go) 等其他语言。

@@ -15,11 +15,7 @@ In the rest of this section, we will explain the steps in detail.
 
 ## Prerequisites for this setup
 
-Please ensure that you have completed the following steps before proceeding with this setup.
-
-- Install the latest version of [Wasmedge](../../../start/install.md)
-- Ensure that you have containerd setup following the [instructions here](../../deploy/cri-runtime/containerd-crun.md).
-- Ensure that you have installed and [setup runwasi](../../deploy/cri-runtime/containerd.md) for containerd-shim-wasmedge
+本指南以本地开发集群为例。安装 [WasmEdge](../../../start/install.md)、[containerd](https://github.com/containerd/containerd/blob/main/docs/getting-started.md) 和 [WasmEdge runwasi shim](../cri-runtime/containerd.md)。在设置 Kubernetes 前，先运行 shim 指南中的测试镜像，确认节点运行时可用。
 
 ## Install and start Kubernetes
 
@@ -86,15 +82,23 @@ To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
 
 ## Configure containerd and Kubernetes for Wasmedge Runtime
 
-Next we will configure containerd to add support for the containerd-shim-wasmedge.
-Please ensure that you have [setup runwasi](../../deploy/cri-runtime/containerd.md) to work with WasmEdge container images.
+在节点现有的 containerd 配置文件中注册 WasmEdge shim。配置文件通常位于 `/etc/containerd/config.toml`。按文件中的 `version` 添加或更新对应的处理程序，详见 [containerd CRI 配置指南](https://github.com/containerd/containerd/blob/main/docs/cri/config.md#runtime-classes)。
 
-```bash
-# Run the following command as root user
-sudo bash -c "containerd config default > /etc/containerd/config.toml"
-echo '[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.wasmedge] runtime_type = "io.containerd.wasmedge.v1"' | sudo tee -a /etc/containerd/config.toml > /dev/null
-sudo systemctl restart containerd
+配置版本为 2 时使用：
+
+```toml
+[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.wasmedge]
+  runtime_type = "io.containerd.wasmedge.v1"
 ```
+
+配置版本为 3 时使用：
+
+```toml
+[plugins."io.containerd.cri.v1.runtime".containerd.runtimes.wasmedge]
+  runtime_type = "io.containerd.wasmedge.v1"
+```
+
+本示例的节点使用 systemd。运行 `sudo systemctl restart containerd` 以加载新配置。
 
 Next we will create a RuntimeClass in Kubernetes to specify usage of wasmedge runtime for objects labeled as `runtime=wasm`
 
@@ -111,7 +115,7 @@ sudo cluster/kubectl.sh get nodes
 # Sample output from the command above
 NAME        STATUS     ROLES    AGE    VERSION
 127.0.0.1   Ready   <none>   3h4m   v1.22.2
-# Run the following command to label the node 
+# Run the following command to label the node
 sudo cluster/kubectl.sh label nodes 127.0.0.1 runtime=wasm
 # A successful output from the above command looks like this
 node/127.0.0.1 labeled

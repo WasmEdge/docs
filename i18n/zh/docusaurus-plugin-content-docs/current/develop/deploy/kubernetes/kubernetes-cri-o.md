@@ -11,7 +11,7 @@ The [WasmEdge Containers Example](https://github.com/second-state/wasmedge-conta
 - Simple WebAssembly example [Quick start](https://github.com/second-state/wasmedge-containers-examples/blob/main/kubernetes_crio/README.md) | [Github Actions](https://github.com/second-state/wasmedge-containers-examples/blob/main/.github/workflows/kubernetes-crio.yml)
 - WebAssembly-based HTTP service [Quick start](https://github.com/second-state/wasmedge-containers-examples/blob/main/kubernetes_crio/http_server/README.md) | [Github Actions](https://github.com/second-state/wasmedge-containers-examples/blob/main/.github/workflows/kubernetes-crio-server.yml)
 
-In the rest of this section, we will explain the steps in detail. We assume you have already [installed and configured CRI-O](../../deploy/oci-runtime/crun.md) to work with WasmEdge container images.
+以下步骤假定你已经[配置好 CRI-O 和 crun](../cri-runtime/crio-crun.md)，并能运行 WasmEdge 容器镜像。
 
 ## Install and start Kubernetes
 

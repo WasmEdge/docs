@@ -15,11 +15,7 @@ In the rest of this section, we will explain the steps in detail.
 
 ## Prerequisites for this setup
 
-Please ensure that you have completed the following steps before proceeding with this setup.
-
-- Install the latest version of [Wasmedge](../../../start/install.md)
-- Ensure that you have containerd setup following the [instructions here](../../deploy/cri-runtime/containerd-crun.md).
-- Ensure that you have installed and [setup runwasi](../../deploy/cri-runtime/containerd.md) for containerd-shim-wasmedge
+This walkthrough uses a local development cluster. Install [WasmEdge](../../../start/install.md), [containerd](https://github.com/containerd/containerd/blob/main/docs/getting-started.md), and the [WasmEdge runwasi shim](../cri-runtime/containerd.md). Run the shim guide's test image to check the node runtime before setting up Kubernetes.
 
 ## Install and start Kubernetes
 
@@ -86,15 +82,23 @@ To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
 
 ## Configure containerd and Kubernetes for Wasmedge Runtime
 
-Next we will configure containerd to add support for the containerd-shim-wasmedge.
-Please ensure that you have [setup runwasi](../../deploy/cri-runtime/containerd.md) to work with WasmEdge container images.
+Register the WasmEdge shim in the node's existing containerd configuration (normally `/etc/containerd/config.toml`). Add or update the handler that matches the file's `version`. See [containerd's CRI configuration guide](https://github.com/containerd/containerd/blob/main/docs/cri/config.md#runtime-classes).
 
-```bash
-# Run the following command as root user
-sudo bash -c "containerd config default > /etc/containerd/config.toml"
-echo '[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.wasmedge] runtime_type = "io.containerd.wasmedge.v1"' | sudo tee -a /etc/containerd/config.toml > /dev/null
-sudo systemctl restart containerd
+For a version 2 configuration:
+
+```toml
+[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.wasmedge]
+  runtime_type = "io.containerd.wasmedge.v1"
 ```
+
+For a version 3 configuration:
+
+```toml
+[plugins."io.containerd.cri.v1.runtime".containerd.runtimes.wasmedge]
+  runtime_type = "io.containerd.wasmedge.v1"
+```
+
+On the systemd node used in this example, restart containerd with `sudo systemctl restart containerd` to load the configuration.
 
 Next we will create a RuntimeClass in Kubernetes to specify usage of wasmedge runtime for objects labeled as `runtime=wasm`
 
@@ -111,7 +115,7 @@ sudo cluster/kubectl.sh get nodes
 # Sample output from the command above
 NAME        STATUS     ROLES    AGE    VERSION
 127.0.0.1   Ready   <none>   3h4m   v1.22.2
-# Run the following command to label the node 
+# Run the following command to label the node
 sudo cluster/kubectl.sh label nodes 127.0.0.1 runtime=wasm
 # A successful output from the above command looks like this
 node/127.0.0.1 labeled

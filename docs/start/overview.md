@@ -1,27 +1,20 @@
 ---
 sidebar_position: 1
-displayed_sidebar: startSidebar
 ---
 
-# Getting Started with WasmEdge
+# About WasmEdge
 
-WasmEdge is a lightweight, high-performance, and extensible WebAssembly runtime for cloud-native, edge, and decentralized applications. It powers serverless apps, embedded functions, microservices, udf, smart contracts, and IoT devices. WasmEdge is currently a CNCF (Cloud Native Computing Foundation) Sandbox project.
+WasmEdge is a WebAssembly runtime. You can run a compiled Wasm module from a terminal, load it into a host application, or run it with container tools. The runtime provides a sandbox, and the host controls which resources and functions the module can access.
 
-The WasmEdge Runtime provides a well-defined execution sandbox for its contained WebAssembly bytecode program. The runtime offers isolation and protection for operating system resources (e.g., file system, sockets, environment variables, processes) and memory space. The most important use case for WasmEdge is to safely execute user-defined or community-contributed code as plug-ins in a software product (e.g., SaaS, database, edge nodes, or even blockchain nodes). It enables third-party developers, vendors, suppliers, and community members to extend and customize the software product.
+Explore [runtime features](wasmedge/features.md), [supported WebAssembly proposals](wasmedge/extensions/proposals.md), [plug-ins](wasmedge/extensions/plugins.md), and [use cases](usage/use-cases.md).
 
-This chapter will introduce how to install and get started with WasmEdge.
-
-We will cover the following content:
-
-- [Install and Uninstall WasmEdge](install.md)
-- [Getting Started](/category/getting-started-with-wasmedge)
-- Introduce the [WasmEdge Runtime](/category/what-is-wasmedge)
-- Usages of [Running WasmEdge](/category/running-with-wasmedge)
-- [Frequently Asked Question](faq.md)
-- [Style Guide](style_guide.md) for new contributors
-- [Troubleshooting Guide](troubleshooting_guide.md)
-
-For advanced programming with WasmEdge, please refer to the guides for [developing WASM apps](../develop/overview.md), [Embedding WasmEdge in your apps](../embed/overview.md), or [contributing](../contribute/overview.md) to WasmEdge.
+| What do you want to do? | Start here |
+| --- | --- |
+| Run an existing Wasm program | [Run a Wasm file with the CLI](cli-quickstart.md) or [use a plug-in](use-plugins.md). |
+| Call Wasm from an application | [Choose the C API or a language SDK](../embed/overview.md). |
+| Run workloads with container tools | [Set up Docker, Podman, crun, or Kubernetes](../develop/deploy/intro.md). |
+| Write a program that runs inside WasmEdge | [Choose the language for your Wasm application](../develop/overview.md). |
+| Contribute to the project | [Make your first contribution](../contribute/overview.md). |
 
 If you find any issues or have any feedback, please reach out to us via the following ways.
 

@@ -4,6 +4,8 @@ sidebar_position: 1
 
 # `wasmedge` 命令行工具
 
+要运行第一个模块，请参阅[用命令行运行 Wasm 文件](../cli-quickstart.md)。要运行依赖原生扩展的应用，请参阅[在命令行使用插件](../use-plugins.md)。
+
 在安装了 WasmEdge 后，你可以使用 `wasmedge` 来执行 WASM 文件。我们将介绍如何在你的机器和 Docker 镜像上使用 WasmEdge 运行 WASM 文件。
 
 `wasmedge` 二进制文件是一个命令行界面（CLI）程序，用于运行 WebAssembly 程序。
@@ -260,4 +262,4 @@ Hello 1 2 3
 
 ## CLI 工具的 Docker 镜像
 
-要使用早期 WasmEdge 版本发布的镜像标签，请参阅 [DockerSlim 示例](../../develop/deploy/kubernetes/docker-slim.md)。要在 Docker Desktop 上运行 Wasm 容器，请参阅 [Docker 快速入门](../getting-started/quick_start_docker.md)。
+要使用早期 WasmEdge 版本发布的镜像标签，请参阅 [DockerSlim 示例](../../develop/deploy/kubernetes/docker-slim.md)。要选择容器运行方式，请参阅[使用 Docker 运行 WasmEdge](../../develop/deploy/docker_wasm.md)。

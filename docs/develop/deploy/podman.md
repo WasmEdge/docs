@@ -4,77 +4,33 @@ sidebar_position: 3
 
 # Podman
 
-## Fedora Platform
+Podman can launch a Wasm image through a crun binary built with WasmEdge support. If your host is already configured, go straight to [run a WASI app](#run-a-simple-wasi-app).
 
-Fedora is the easiest platform to run the WASM app with container because the crun fedora package has supported WasmEdge as the default runtime. We don't need to make any changes to run WasmEdge apps on fedora platform. If you use other Linux distributions, go to [next section](#other-linux-distributions).
+## Fedora Platform
 
 ### Install podman and WasmEdge
 
-```bash
-sudo dnf -y install podman
-sudo dnf -y install wasmedge
-```
+[Install the Fedora packages for Podman, WasmEdge, and crun](../../start/getting-started/quick_start_redhat.md). Check the runtime binary you will pass to Podman. For example, if your distribution installs it as `/usr/bin/crun-wasm`, run `/usr/bin/crun-wasm --version` and look for `+WASM:wasmedge` in the output.
 
 ### Run A simple WASI app on Fedora
 
-Now, we could run wasm apps.
-
-```bash
-podman run --rm --annotation module.wasm.image/variant=compat-smart docker.io/wasmedge/example-wasi:latest /wasi_example_main.wasm 50000000
-```
-
-That's it.
+For the packaged `crun-wasm` binary, [run the Fedora hello-world image](../../start/getting-started/quick_start_redhat.md#run-a-standalone-wasm-app). The application prints `Hello WasmEdge!`.
 
 ## Other Linux distributions
 
 ### Prerequisites
 
-1. Install and configure Podman
-
-   Use the following commands to install podman on your system. Here I use Ubuntu as an example. For more different types of podman, please refer to [Podman's installation instruction](https://podman.io/getting-started/installation).
-
-   ```bash
-   sudo apt-get -y update
-   sudo apt-get -y install podman
-   ```
-
-2. [Install WasmEdge](../../start/install.md#install)
-
-3. Build and configure crun with WasmEdge support
-
-   Next, configure and build a `crun` binary with WasmEdge support.
-
-   ```bash
-   git clone https://github.com/containers/crun
-   cd crun
-   ./autogen.sh
-   ./configure --with-wasmedge
-   make
-   sudo make install
-   # replace crun (be careful, you may want to do a backup first)
-   mv crun $(which crun)
-   ```
-
-   Then, you can use `crun -v` to check if crun is installed successfully.
-
-   ```bash
-   crun --version
-   # Output
-   crun version 1.7.2.0.0.0.26-51af
-   commit: 51af1448f60b69326cf26e726e14b38fcb253943
-   rundir: /run/user/0/crun
-   spec: 1.0.0
-   +SYSTEMD +SELINUX +APPARMOR +CAP +SECCOMP +EBPF +WASM:wasmedge +YAJL
-   ```
+Install [Podman](https://podman.io/docs/installation), [WasmEdge](../../start/install.md), and a [crun build with WasmEdge enabled](oci-runtime/crun.md#other-linux-platforms). Run that binary with `--version` and check for `+WASM:wasmedge`.
 
 ### Run A simple WASI app
 
-Now, we could run wasm apps.
+Set `CRUN_PATH` to the executable you checked. This example uses the `crun` on your shell's PATH.
 
 ```bash
-podman run --rm --annotation module.wasm.image/variant=compat-smart docker.io/wasmedge/example-wasi:latest /wasi_example_main.wasm 50000000
+CRUN_PATH="$(command -v crun)"
+podman --runtime "$CRUN_PATH" run --rm \
+  --annotation module.wasm.image/variant=compat-smart \
+  docker.io/wasmedge/example-wasi:latest /wasi_example_main.wasm 50000000
 ```
 
-For more information, you could refer to [crun](../deploy/oci-runtime/crun) chapter.
-
-A great open-source project introduces podman and WASM from a community called [Kwasm](https://github.com/KWasm/podman-wasm). Check it out!
+The sample prints a random number and its command-line arguments, including `50000000`. For a long-running workload, [run an HTTP server and send a test request](../../start/getting-started/quick_start_redhat.md#run-an-http-server).

@@ -1,18 +1,18 @@
 ---
 sidebar_position: 1
-displayed_sidebar: developSidebar
 ---
 
-# Develop WASM Apps
+# 编写 WebAssembly 应用
 
-A fundamental value proposition of WebAssembly is that it supports multiple programming languages. WebAssembly is a "managed runtime" for many programming languages including [C/C++](/category/develop-wasm-apps-in-cc), [Rust](/category/develop-wasm-apps-in-rust), [Go](/category/develop-wasm-apps-in-go), and even [JavaScript](/category/develop-wasm-apps-in-javascript).
+如果你编写的程序将在 **WasmEdge 里运行**，可以按应用的语言选择教程。
 
-- For compiled languages (e.g., C and Rust), WasmEdge WebAssembly provides a safe, secure, isolated, and containerized runtime as opposed to Native Client (NaCl).
-- For interpreted or managed languages (e.g., JavaScript), WasmEdge WebAssembly provides a secure, fast, lightweight, and containerized runtime instead of Docker + guest OS + native interpreter.
+| 语言 | 第一个应用 |
+| --- | --- |
+| Rust | [配置 Rust 工具链](rust/setup.md)，然后[编译并运行 Rust 模块](rust/hello_world.md)。 |
+| Go | 使用[标准 Go 编译器](/develop/go/native-go-wasi)或 [TinyGo](go/hello_world.md) 编译 WASI 程序。 |
+| C / C++ | [用 Emscripten 编译并运行 C 程序](c/hello_world.md)。 |
+| JavaScript | [在 WasmEdge 中用 QuickJS 运行脚本](javascript/hello_world.md)。 |
 
-This chapter will discuss how to compile sources into WebAssembly in different languages and run them in WasmEdge.
+运行第一个程序后，可以尝试[用 Rust 提供 HTTP 服务](rust/http_service/server.md)、[在 C 中使用套接字](c/networking.md)或[加载 JavaScript 模块](javascript/modules.md)。
 
-- Develop WebAssembly apps from your programming languages from [Rust](/category/develop-wasm-apps-in-rust), [C/C++](/category/develop-wasm-apps-in-cc), [JavaScript](/category/develop-wasm-apps-in-javascript), [Go](/category/develop-wasm-apps-in-go), and many other languages.
-- [Deploy WASM Apps with the existing container toolings](/category/deploy-wasmedge-apps-in-kubernetes)
-
-Besides this, we also have two more guides for [Embedding WASM Functions](../embed/overview.md) and [Contributing](../contribute/overview.md) to WasmEdge.
+如果你正在编写用来**加载并调用 Wasm 模块**的宿主应用，请选择[对应语言的宿主 SDK](../embed/overview.md)。如果已经有应用可运行，请参阅[运行时快速入门](../start/cli-quickstart.md)或[容器和 Kubernetes 指南](deploy/intro.md)。

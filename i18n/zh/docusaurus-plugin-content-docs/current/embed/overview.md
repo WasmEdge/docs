@@ -1,26 +1,24 @@
 ---
 sidebar_position: 1
-displayed_sidebar: embedSidebar
 ---
 
-# Embed WasmEdge in Your Apps
+# 在应用程序中嵌入 WasmEdge
 
-As we mentioned before, the most important use case for WasmEdge is to safely execute user-defined or community-contributed code as plug-ins in a software product. It enables third-party developers, vendors, suppliers, and community members to extend and customize the software product.
+如果你的应用程序需要加载 WebAssembly 模块并调用其中的函数，这个应用程序就是**宿主**。请按宿主使用的语言选择指南。如果你要编写将被编译为 `.wasm` 文件的代码，请参阅[开发 Wasm 应用](../develop/overview.md)。
 
-We could use WasmEdge as a standalone container and deploy WasmEdge using the existing containers tools. The other way is to use WasmEdge as an embedded runtime and manage WasmEdge using the host applications.
+| 宿主语言 | 入门指南 |
+| --- | --- |
+| C | [用 C 调用 Wasm 函数、链接运行时并检查结果](c/intro.md) |
+| C++ | [在 C++ 中通过 C API 调用 WasmEdge](c++/intro.md) |
+| Go | [配置 Go SDK](go/intro.md)，然后[在 Go 中运行 Wasm 应用](go/app.md) |
+| Rust | [配置 Rust SDK](rust/intro.md)，然后[在 Rust 中运行 Wasm 应用](rust/app.md) |
 
-WasmEdge provides SDKs for various programming languages. The WasmEdge library allows developers to embed the WasmEdge into their host applications, so that the WebAssembly applications can be executed in the WasmEdge sandbox safely. Furthermore, developers can implement the host functions for the extensions with the WasmEdge library.
+## 常见集成任务
 
-![Embeded architecture](embed_arch.png)
+- [让 Wasm 模块调用 C 宿主函数](c/host_function.md)。
+- 在 Go 或 Rust 宿主与模块之间[传递字符串等复杂数据](data/intro.md)，或[从 C 传入外部引用](c/externref.md)。
+- 通过 [C API](use-case/plugin/c_sdk.md)、[Go SDK](use-case/plugin/go_sdk.md) 或 [Rust SDK](use-case/plugin/rust_sdk.md) 加载运行时插件。
+- [使用 witc 开发组件接口](witc.md)。
+- 查看如何为[数据库函数](use-case/libsql.md)和[服务端渲染](use-case/ssr-modern-ui.md)嵌入 Wasm。
 
-In this section, we will walk you through how to embed WasmEdge in different languages. We will cover the following content:
-
-- [Quick Start](/category/quick-start)
-- [Passing complex data](/category/passing-complex-data)
-- [Developing components using witc](witc.md)
-- [Embed WasmEdge in C/C++](/category/c-sdk-for-embedding-wasmedge)
-- [Embed WasmEdge in Rust](/category/rust-sdk-for-embedding-wasmedge)
-- [Embed WasmEdge in Go](/category/go-sdk-for-embedding-wasmedge)
-- [Use cases](/category/use-cases)
-
-Besides this, we also have two more guides for [developing WASM apps](../develop/overview.md) and [contributing to WasmEdge](../contribute/overview.md).
+![宿主应用通过 WasmEdge SDK 运行 Wasm 模块](embed_arch.png)

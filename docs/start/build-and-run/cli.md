@@ -4,6 +4,8 @@ sidebar_position: 1
 
 # The `wasmedge` CLI
 
+To run your first module, follow [Run a Wasm file with the CLI](../cli-quickstart.md). For applications that require a native extension, see [Use a plug-in with the CLI](../use-plugins.md).
+
 After installing WasmEdge, you can use the `wasmedge` CLI to execute WASM files. We will cover how to run WASM files with WasmEdge on your machine and Docker images.
 
 The `wasmedge` binary is a command line interface (CLI) program that runs WebAssembly programs.
@@ -85,29 +87,29 @@ The options of the `wasmedge` CLI tool are as follows:
    - Use `--stack-size-limit BYTES` to limit the call stack size of execution. Default value is `0` which specifies the engine default (8 MiB for the interpreter, and 512 KiB for the compiled code). Available since `0.18.0`.
 9. _(Optional)_ Execution mode:
    - Use `--run-mode=<interpreter|jit|aot|lazyjit>` to select the WASM execution engine (case-insensitive, default `interpreter`). Available since `0.17.0`.
-      - Only `--run-mode=aot` executes the AOT-compiled code. In the other modes, the AOT-compiled code in the universal WASM format is ignored, and the AOT-compiled shared libraries (`.so`, `.dylib`, or `.dll`) are rejected.
-      - The `jit` mode compiles the whole WASM when loading, and the `lazyjit` mode compiles each function on its first call. The `lazyjit` mode is available since `0.18.0`.
+     - Only `--run-mode=aot` executes the AOT-compiled code. In the other modes, the AOT-compiled code in the universal WASM format is ignored, and the AOT-compiled shared libraries (`.so`, `.dylib`, or `.dll`) are rejected.
+     - The `jit` mode compiles the whole WASM when loading, and the `lazyjit` mode compiles each function on its first call. The `lazyjit` mode is available since `0.18.0`.
    - DEPRECATED: Use `--force-interpreter` to forcibly run WASM in interpreter mode. Use `--run-mode=interpreter` instead.
    - DEPRECATED: Use `--enable-jit` to enable Just-In-Time compiler for running WASM. Use `--run-mode=jit` instead.
 10. _(Optional)_ WebAssembly proposals:
     - Use `--wasm-1` to set the execution environment as WASM 1.0 standard. This standard includes the following proposals:
-       - [Import/Export of Mutable Globals](https://github.com/WebAssembly/mutable-global)
+      - [Import/Export of Mutable Globals](https://github.com/WebAssembly/mutable-global)
     - Use `--wasm-2` to set the execution environment as WASM 2.0 standard. This standard includes the WASM 1.0 and following proposals:
-       - [Non-Trapping Float-to-Int Conversions](https://github.com/WebAssembly/nontrapping-float-to-int-conversions)
-       - [Sign-Extension Operators](https://github.com/WebAssembly/sign-extension-ops)
-       - [Multi-value](https://github.com/WebAssembly/multi-value)
-       - [Bulk Memory Operations](https://github.com/WebAssembly/bulk-memory-operations)
-       - [Reference Types](https://github.com/WebAssembly/reference-types)
-       - [Fixed-width SIMD](https://github.com/webassembly/simd)
+      - [Non-Trapping Float-to-Int Conversions](https://github.com/WebAssembly/nontrapping-float-to-int-conversions)
+      - [Sign-Extension Operators](https://github.com/WebAssembly/sign-extension-ops)
+      - [Multi-value](https://github.com/WebAssembly/multi-value)
+      - [Bulk Memory Operations](https://github.com/WebAssembly/bulk-memory-operations)
+      - [Reference Types](https://github.com/WebAssembly/reference-types)
+      - [Fixed-width SIMD](https://github.com/webassembly/simd)
     - Use `--wasm-3` to set the execution environment as WASM 3.0 standard (Currently default since 0.16.0). This standard includes the WASM 2.0 and following proposals:
-       - [Tail call](https://github.com/WebAssembly/tail-call)
-       - [Extended Constant Expressions](https://github.com/WebAssembly/extended-const)
-       - [Typed-Function References](https://github.com/WebAssembly/function-references)
-       - [Garbage Collection](https://github.com/WebAssembly/gc)
-       - [Multiple Memories](https://github.com/WebAssembly/multi-memory)
-       - [Relaxed SIMD](https://github.com/webassembly/relaxed-simd)
-       - [Exception Handling](https://github.com/WebAssembly/exception-handling)
-       - [Memory64](https://github.com/WebAssembly/memory64)
+      - [Tail call](https://github.com/WebAssembly/tail-call)
+      - [Extended Constant Expressions](https://github.com/WebAssembly/extended-const)
+      - [Typed-Function References](https://github.com/WebAssembly/function-references)
+      - [Garbage Collection](https://github.com/WebAssembly/gc)
+      - [Multiple Memories](https://github.com/WebAssembly/multi-memory)
+      - [Relaxed SIMD](https://github.com/webassembly/relaxed-simd)
+      - [Exception Handling](https://github.com/WebAssembly/exception-handling)
+      - [Memory64](https://github.com/WebAssembly/memory64)
     - Use `--disable-import-export-mut-globals` to disable the [Import/Export of Mutable Globals](https://github.com/WebAssembly/mutable-global) proposal (Default `ON`).
     - Use `--disable-non-trap-float-to-int` to disable the [Non-Trapping Float-to-Int Conversions](https://github.com/WebAssembly/nontrapping-float-to-int-conversions) proposal (Default `ON`).
     - Use `--disable-sign-extension-operators` to disable the [Sign-Extension Operators](https://github.com/WebAssembly/sign-extension-ops) proposal (Default `ON`).
@@ -319,4 +321,4 @@ For image classification, use the [QuickJS WASI-NN example](../../develop/javasc
 
 ## Docker images for the CLI tools
 
-The [DockerSlim examples](../../develop/deploy/kubernetes/docker-slim.md) use tags published for older WasmEdge releases. To run a Wasm container with Docker Desktop, see the [Docker quick start](../getting-started/quick_start_docker.md).
+The [DockerSlim examples](../../develop/deploy/kubernetes/docker-slim.md) use tags published for older WasmEdge releases. For current container setup options, see [Run WasmEdge with Docker](../../develop/deploy/docker_wasm.md).

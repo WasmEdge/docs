@@ -1,69 +1,34 @@
 ---
 sidebar_position: 1
-displayed_sidebar: contributeSidebar
 ---
 
-# Contribute and Extend WasmEdge
+# Contribute to WasmEdge
 
-Contribution is always welcome! The WebAssembly ecosystem is still in its early days. Hosted by CNCF, WasmEdge aims to become an open source “reference implementation” of WebAssembly and its edge-related extensions. WasmEdge is developed in the open, and is constantly being improved by our users, contributors, and maintainers. It is because of you that we can bring great software to the community. We are looking forward to working together with you!
+Choose a first contribution based on what you want to improve.
 
-To help new contributors understand WasmEdge development workflow, this guide will include
+| I want to… | Start here |
+| --- | --- |
+| Fix a bug or improve the runtime | [Find an issue](contribute.md#find-an-issue), [build WasmEdge from source](source/build_from_src.md), then [run the relevant tests](test.md). |
+| Improve a guide or translation | Pick a page and use its edit link. Follow the [documentation style guide](../start/style_guide.md), [preview the site locally](https://github.com/WasmEdge/docs#setting-up-the-docs-locally), and [submit the edit](https://github.com/WasmEdge/docs/blob/main/CONTRIBUTING.md). |
+| Report a problem | Search [existing issues](https://github.com/WasmEdge/WasmEdge/issues), then [describe your environment and the steps that reproduce the problem](contribute.md#ask-for-help). For a documentation problem, [open a docs issue](https://github.com/WasmEdge/docs/issues). |
+| Help other users | [Join the community](community.md) to answer a question or take part in a project meeting. |
+| Write a runtime plug-in | [Learn how plug-ins are loaded](plugin/intro.md), choose [C](plugin/develop_plugin_c.md), [C++](plugin/develop_plugin_cpp.md) or [Rust](plugin/develop_plugin_rustsdk.md), then [test the plug-in](plugin/test_plugin.md). |
 
-- [Build WasmEdge and WasmEdge plug-in from source on different platforms](/category/build-wasmedge-from-source)
-- [WasmEdge Plug-in system introduction](/category/wasmedge-plugin-system)
-- [Test WasmEdge](test.md)
-- [WasmEdge Fuzzing](fuzzing.md)
-- [WasmEdge internal explanation](internal.md)
-- [WasmEdge installer system explanation](installer.md)
-- [WasmEdge installer v2 system explanation](installer_v2.md)
-- [contributing steps](contribute.md)
-- [WasmEdge release process](release.md)
-- [Join WasmEdge community](community.md)
+## Submit your first change {#contribution-flow}
 
-## Contribution Flow
+When you pick an issue, leave a comment describing what you plan to change. For runtime code, build and test the affected feature locally. For documentation, preview the page and check its links. Use the [pull request checklist](contribute.md#pull-request-checklist) before requesting review.
 
-To contribute to WasmEdge
+### Sign off your commits {#signing-off-on-commits-developer-certificate-of-origin}
 
-### Signing-off on Commits (Developer Certificate of Origin)
+Use `git commit -s` to add a `Signed-off-by` line with your name and email. This certifies your contribution under the [Developer Certificate of Origin](https://developercertificate.org/).
 
-To contribute to this project, you must agree to the Developer Certificate of Origin (DCO) for each commit you make. The DCO is a simple statement that you, as a contributor, have the legal right to make the contribution.
+## Find a project {#ideas-for-contributions}
 
-See the [DCO](https://developercertificate.org) file for the full text of what you must agree to and how it works [here](https://github.com/probot/dco#how-it-works). To signify that you agree to the DCO for contributions, you simply add a line to each of your git commit messages:
+Browse [good first issues](https://github.com/WasmEdge/WasmEdge/labels/good%20first%20issue), [issues that need help](https://github.com/WasmEdge/WasmEdge/labels/help%20wanted), or the [project roadmap](https://github.com/WasmEdge/WasmEdge/blob/master/docs/ROADMAP.md).
 
-```text
-Signed-off-by: John Doe <john.doe@example.com>
-```
+## Runtime maintenance
 
-In most cases, you can add this signoff to your commit automatically with the `-s` or `--signoff` flag to `git commit`. You must use your real name and a reachable email address (sorry, no pseudonyms or anonymous contributions). An example of signing off on a commit:
-
-```bash
-git commit -s -m “my commit message w/signoff”
-```
-
-To ensure all your commits are signed, you may choose to add this alias to your global `.gitconfig`:
-
-```text
-[alias]
-  amend = commit -s --amend
-  cm = commit -s -m
-  commit = commit -s
-```
-
-Or you may configure your IDE, for example, Visual Studio Code to automatically sign-off commits for you:
-
-![VSCode sign-off](https://user-images.githubusercontent.com/7570704/64490167-98906400-d25a-11e9-8b8a-5f465b854d49.png)
-
-## Ideas for contributions
-
-If you're looking for something to contribute, we have issues
-
-- labeled with [`good first issue`](https://github.com/WasmEdge/WasmEdge/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), which are recommendations for developers to contribute to WasmEdge by working on some easy tasks. These tasks will help contributors to learn the WasmEdge development workflow.
-
-- labeled with [`help wanted`](https://github.com/WasmEdge/WasmEdge/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22), for which are we need suggestions and opinions from the community.
-
-- [Roadmap](https://github.com/WasmEdge/WasmEdge/blob/master/docs/ROADMAP.md) for every year, which elaborates the new features in the coming days. You are also welcome to pick one.
-
-If you find something is missing, don't hesitate to create an issue and let us know. Again, WasmEdge is open in development.
+Explore [runtime internals](internal.md), [fuzz testing](fuzzing.md), the [installer](installer.md) and [installer v2](installer_v2.md), and the [release process](release.md). If you want to build a particular configuration, see the [build options and plug-in list](source/build_from_src.md).
 
 ## Mentoring
 
