@@ -10,7 +10,9 @@ These examples run packaged Wasm applications using Docker Desktop’s native Wa
 :::note
 Docker Desktop has deprecated its [native Wasm workloads feature](https://docs.docker.com/desktop/features/wasm/) and plans to remove it in a future release. See [Run WasmEdge with Docker](../../develop/deploy/docker_wasm.md) to choose a container setup.
 
-To run a local Wasm file, use the [CLI quick start](../cli-quickstart.md). :::
+To run a local Wasm file, use the [CLI quick start](../cli-quickstart.md).
+
+:::
 
 We will cover the following examples.
 

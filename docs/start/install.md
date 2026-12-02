@@ -76,7 +76,9 @@ The installer downloads the plug-in files from the WasmEdge release on GitHub, u
 :::note
 Choose one prebuilt WASI-NN backend per installation. To use multiple backends in one plug-in, [build WASI-NN from source](../contribute/source/plugin/wasi_nn.md).
 
-Check the [plug-in compatibility table](wasmedge/extensions/plugins.md#plug-in-compatibility) for installer keys, platform and version support, bundled or removed plug-ins, and links to dependency instructions. :::
+Check the [plug-in compatibility table](wasmedge/extensions/plugins.md#plug-in-compatibility) for installer keys, platform and version support, bundled or removed plug-ins, and links to dependency instructions.
+
+:::
 
 ### Windows
 
