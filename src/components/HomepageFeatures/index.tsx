@@ -82,12 +82,12 @@ export default function HomepageFeatures() {
         to="/develop/deploy/intro"
         title={
           <Translate id="home.containers.title">
-            Deploy with containers
+            Use containers and Kubernetes
           </Translate>
         }
         description={
           <Translate id="home.containers.description">
-            Run a Wasm workload with your container tools or deploy it to a
+            Enable WasmEdge in your container environment or run a workload on a
             cluster.
           </Translate>
         }>

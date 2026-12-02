@@ -1,5 +1,6 @@
 ---
 sidebar_position: 2
+sidebar_label: 插件兼容性
 mdx:
   format: mdx
 ---

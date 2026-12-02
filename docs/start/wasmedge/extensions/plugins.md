@@ -1,5 +1,6 @@
 ---
 sidebar_position: 2
+sidebar_label: Plug-in compatibility
 ---
 
 # WasmEdge plug-ins

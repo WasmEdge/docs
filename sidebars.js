@@ -36,6 +36,7 @@ module.exports = {
     section('CLI', 'start/cli-quickstart', [
       'start/install',
       'start/use-plugins',
+      'start/wasmedge/extensions/plugins',
       index('start/build-and-run', [
         'start/build-and-run/cli',
         'start/build-and-run/run',
@@ -114,7 +115,19 @@ module.exports = {
       index('develop/javascript'),
     ]),
     section('About WasmEdge', 'start/overview', [
-      index('start/wasmedge'),
+      index('start/wasmedge', [
+        'start/wasmedge/features',
+        'start/wasmedge/integrations',
+        index('start/wasmedge/extensions', [
+          'start/wasmedge/extensions/proposals',
+          reference('start/wasmedge/extensions/plugins'),
+          'start/wasmedge/extensions/unique_extensions',
+          'start/wasmedge/extensions/gc',
+          'start/wasmedge/extensions/wide-arithmetic',
+        ]),
+        'start/wasmedge/component_model',
+        'start/wasmedge/comparison',
+      ]),
       index('start/usage'),
       'start/faq',
     ]),
