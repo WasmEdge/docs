@@ -14,6 +14,8 @@ For the precompiled example, [install WasmEdge with the WASI-NN GGML plug-in](..
 
 ## Quick start
 
+With the WasmEdge 0.18.1 GGML plug-in on macOS arm64, the LlamaEdge 0.29.0 chat application below can exit with `Too Large` while reading plug-in information, before displaying its input prompt. To run inference on that configuration, follow the [text-generation example](../../../start/use-plugins.md).
+
 Because the example already includes a compiled WASM file from the Rust code, we could use WasmEdge CLI to execute the example directly.
 
 Download the precompiled chat application from LlamaEdge 0.29.0.

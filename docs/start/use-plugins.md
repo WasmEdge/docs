@@ -11,7 +11,7 @@ A WasmEdge plug-in supplies host functions that a Wasm application can call. Ins
 
 Start with the plug-in or backend named by the application. For example, a chat program that loads a GGUF model needs the **WASI-NN GGML** backend. Check the [plug-in compatibility table](wasmedge/extensions/plugins.md#plug-in-compatibility) for its installer key, release packages and dependencies. Choose one WASI-NN backend per installation.
 
-## Try it with a precompiled chat application
+## Run a small text-generation example
 
 1. On a supported Linux or macOS machine, review the [GGML dependencies](install.md#ggml-dependencies), then install WasmEdge with the GGML backend. These commands use the default per-user install location.
 
@@ -21,14 +21,26 @@ Start with the plug-in or backend named by the application. For example, a chat 
    wasmedge --version
    ```
 
-2. Look for `(plugin "wasi_nn")` in the version output. Follow the [LLM inference quick start](../develop/rust/wasinn/llm_inference.md#quick-start) to download the precompiled `llama-chat.wasm` and its matching GGUF model into the same directory. Run the guide's `wasmedge --dir .:. --nn-preload …` command from that directory. The command supplies the model to the GGML backend and starts the chat application.
+2. Look for `(plugin "wasi_nn")` in the version output. Download the precompiled LlamaEdge text-generation program and its small GGUF test model (about 1.2 MB) into the same directory.
 
-3. When the application displays `[You]:`, enter a question. A reply from the model confirms that the application can use the plug-in.
+   ```bash
+   curl -fLO https://github.com/LlamaEdge/LlamaEdge/releases/download/0.29.0/llama-simple.wasm
+   curl -fLO https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories260K.gguf
+   ```
+
+3. Run the example from that directory. The `--nn-preload` option makes the model available to the GGML backend under the alias `default`. The application asks it to continue the prompt for up to eight tokens.
+
+   ```bash
+   wasmedge --dir .:. --nn-preload default:GGML:AUTO:stories260K.gguf \
+     llama-simple.wasm --prompt "Once upon a time" --ctx-size 512 --n-predict 8 --n-gpu-layers 0
+   ```
+
+   The application prints `[Answer]:` followed by generated text. For example, it might complete `Once upon a time` with `, there was a little girl`. A completion confirms that the Wasm program called the plug-in and ran inference.
 
 ## If the application cannot use the plug-in
 
 - **The CLI cannot find the plug-in or its options.** Run `wasmedge --version` and look for the plug-in in the list below the runtime version. Check that your terminal uses the same installation as your plug-in. For the default per-user installation on Linux or macOS, look in `~/.wasmedge/plugin/`. For a custom location, set `WASMEDGE_PLUGIN_PATH` to the directory containing the native plug-in library, then run the application again.
 - **A native library is missing.** Check the operating system, architecture, runtime version, and dependency listed for that plug-in in the [compatibility table](wasmedge/extensions/plugins.md#plug-in-compatibility).
-- **The chat application cannot open the model.** Check that the GGUF filename matches the filename passed to `--nn-preload` and that you launched the command from the directory containing the downloaded files.
+- **The application cannot open the model.** Check that the GGUF filename matches the filename passed to `--nn-preload` and that you launched the command from the directory containing the downloaded files.
 
 To load an existing plug-in from your own C host, see [Load plug-ins with the C API](../embed/use-case/plugin/c_sdk.md). To implement a new native plug-in, see [Develop a WasmEdge plug-in](../contribute/plugin/intro.md).

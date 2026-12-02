@@ -14,6 +14,8 @@ Furthermore, WasmEdge can support any open-source LLMs. Please check [the suppor
 
 ## Quick start
 
+在 macOS arm64 上，使用 WasmEdge 0.18.1 的 GGML 插件时，下面的 LlamaEdge 0.29.0 聊天程序在读取插件信息的步骤中可能报告 `Too Large`，在显示输入提示前退出。要在这个版本上运行推理，请使用[文本生成示例](../../../start/use-plugins.md)。
+
 Because the example already includes a compiled WASM file from the Rust code, we could use WasmEdge CLI to execute the example directly.
 
 Download the precompiled chat application from LlamaEdge 0.29.0.
