@@ -2,77 +2,111 @@
 sidebar_position: 4
 ---
 
-# Develop WasmEdge Plug-in in Rust SDK with witc
+# Build a native plug-in in Rust
 
-By developing a plug-in, one can extend the functionality of WasmEdge and customize it to suit specific needs. WasmEdge provides a Rust-based API for registering extension modules and host functions.
+Build a shared library that exports a WebAssembly global. The plug-in is named `answer_plugin`. Its module is named `numbers` and exports an immutable `i32` global named `answer`. A guest will read its value, `42`.
 
-```mermaid
-graph TD
-A[Build WasmEdge from source] -- witc --> B[Generate Rust Plug-in Code]
-B -- SDK Crate --> C[Create SDK Crate]
-C -- Module File --> D[Create Module File]
-D -- Wrapper Functions --> E[Write Wrapper Functions in src/lib.rs]
+Install a stable Rust toolchain, the WasmEdge 0.17.1 shared library and headers, and `wat2wasm` from [WABT](https://github.com/WebAssembly/wabt). This example uses `wasmedge-sys` 0.21.0, the C API bindings from the Rust SDK 0.17.1 release. WasmEdge reads the module names and creation callbacks from the [plug-in descriptor](https://github.com/WasmEdge/WasmEdge/blob/0.17.1/include/api/wasmedge/wasmedge_plugin.h).
+
+## Create the library
+
+```sh
+cargo new --lib --edition 2024 answer_plugin
+cd answer_plugin
 ```
 
-<!-- prettier-ignore -->
-:::note
-It is recommended that developers choose the WasmEdge [C API](develop_plugin_c.md) for plug-in development because of the support, compatibility, and flexibility the WasmEdge runtime provides.
-:::
+Add these settings to `Cargo.toml`. Put the dependency under the existing `[dependencies]` heading.
 
-## Set up the development environment
+```toml
+[dependencies]
+wasmedge-sys = { version = "=0.21.0", default-features = false }
 
-To start developing WasmEdge plug-ins, it is essential to properly set up the development environment. This section provides step-by-step instructions for WasmEdge plug-in development -
+[lib]
+crate-type = ["cdylib"]
+```
 
-- **Build WasmEdge from source**: For developing the WasmEdge plug-in in C++, you must build WasmEdge from source. Follow the[build WasmEdge from source](../source/build_from_src.md) for instructions. Once you complete the C++ plug-in code, you can use witc[^1] to generate Rust Plug-in SDK.
+If you installed WasmEdge in a custom directory, set `WASMEDGE_DIR` to the directory that contains `include/` and `lib/`.
 
-After installing WasmEdge, you need to set up the build environment. If you're using Linux or other platforms, you can follow the instructions in the [build environment setup guide](../source/os/linux.md).
+## Export the module
 
-## Write the plug-in code
+Replace `src/lib.rs` with the code below. WasmEdge calls `create_module` each time a host requests a new instance. The module owns the global after `WasmEdge_ModuleInstanceAddGlobal` returns.
 
-To develop a WasmEdge Plug-in in Rust using the witc tool, you can follow these steps:
+```rust
+use std::ptr;
+use wasmedge_sys::ffi as c;
 
-- **Generate Rust Plug-in Code**: Consider you have a file named `wasmedge_opencvmini.wit` with the following content:
+unsafe extern "C" fn create_module(
+    _: *const c::WasmEdge_ModuleDescriptor,
+) -> *mut c::WasmEdge_ModuleInstanceContext {
+    unsafe {
+        let name = c::WasmEdge_StringWrap(c"numbers".as_ptr(), 7);
+        let module = c::WasmEdge_ModuleInstanceCreate(name);
+        if module.is_null() {
+            return ptr::null_mut();
+        }
 
-  ```wit
-  imdecode: func(buf: list<u8>) -> u32
-  imshow: func(window-name: string, mat-key: u32) -> unit
-  waitkey: func(delay: u32) -> unit
-  ```
+        let ty = c::WasmEdge_GlobalTypeCreate(
+            c::WasmEdge_ValTypeGenI32(),
+            c::WasmEdge_Mutability_Const,
+        );
+        let global = c::WasmEdge_GlobalInstanceCreate(ty, c::WasmEdge_ValueGenI32(42));
+        c::WasmEdge_GlobalTypeDelete(ty);
+        if global.is_null() {
+            c::WasmEdge_ModuleInstanceDelete(module);
+            return ptr::null_mut();
+        }
 
-  You can use the witc tool to generate Rust plug-in code for it by running the following command:
+        let name = c::WasmEdge_StringWrap(c"answer".as_ptr(), 6);
+        c::WasmEdge_ModuleInstanceAddGlobal(module, name, global);
+        module
+    }
+}
 
-  ```shell
-  witc plugin wasmedge_opencvmini.wit
-  ```
+// WasmEdge reads these descriptors through the C ABI. Both live as long as the library.
+static mut MODULE: c::WasmEdge_ModuleDescriptor = c::WasmEdge_ModuleDescriptor {
+    Name: c"numbers".as_ptr(),
+    Description: c"Numeric constants".as_ptr(),
+    Create: Some(create_module),
+};
 
-- **Create SDK Crate**: You need to create an SDK crate for your plug-in. Run the following command to create a new crate named `opencvmini-sdk`:
+static mut PLUGIN: c::WasmEdge_PluginDescriptor = c::WasmEdge_PluginDescriptor {
+    Name: c"answer_plugin".as_ptr(),
+    Description: c"A plug-in that exports an integer".as_ptr(),
+    APIVersion: c::WasmEdge_Plugin_CurrentAPIVersion,
+    Version: c::WasmEdge_PluginVersionData { Major: 1, Minor: 0, Patch: 0, Build: 0 },
+    ModuleCount: 1,
+    ModuleDescriptions: &raw mut MODULE,
+    ProgramOptionCount: 0,
+    ProgramOptions: ptr::null_mut(),
+};
 
-  ```shell
-  cargo new --lib opencvmini-sdk && cd opencvmini-sdk
-  ```
+#[unsafe(no_mangle)]
+pub extern "C" fn WasmEdge_Plugin_GetDescriptor() -> *const c::WasmEdge_PluginDescriptor {
+    &raw const PLUGIN
+}
+```
 
-- **Create Module File**: The witc tool puts the Rust code to stdout. To capture the generated code, create a new module file named `src/generated.rs` and run the following command:
+## Test with a guest
 
-  ```shell
-  witc plugin wasmedge_opencvmini.wit > src/generated.rs
-  ```
+Build the plug-in for your host platform.
 
-- **Write Wrapper Functions**: In the `src/lib.rs` file of your crate, write the following code of `mod generated` to access the generated code and create wrapper functions:
+```sh
+cargo build --release
+```
 
-  ```rust
-  mod generated;
+Save this guest as `read.wat`. Its import names match the module and global names in the plug-in.
 
-  pub fn imdecode(buf: &[u8]) -> u32 {
-      unsafe { generated::imdecode(buf.as_ptr(), buf.len()) }
-  }
-  pub fn imshow(window_name: &str, mat_key: u32) -> () {
-      unsafe { generated::imshow(window_name.as_ptr(), window_name.len(), mat_key) }
-  }
-  pub fn waitkey(delay: u32) -> () {
-      unsafe { generated::waitkey(delay) }
-  }
-  ```
+```wat
+(module
+  (import "numbers" "answer" (global $answer i32))
+  (func (export "read") (result i32) (global.get $answer)))
+```
 
-  This code imports the generated module and provides safe wrapper functions for each generated function.
+Compile the guest and point WasmEdge at the plug-in file. On Linux, use the `.so` file shown below. On macOS, use `libanswer_plugin.dylib`. The command prints `42`.
 
-[^1]: <https://github.com/second-state/witc>
+```sh
+wat2wasm read.wat -o read.wasm
+WASMEDGE_PLUGIN_PATH="$PWD/target/release/libanswer_plugin.so" wasmedge --reactor read.wasm read
+```
+
+To use the same plug-in in a Rust application, follow [Load a plug-in in a Rust host](../../embed/use-case/plugin/rust_sdk.md).

@@ -105,46 +105,11 @@ Security is a vital part of any software development process. It involves severa
 
 Once you have developed, tested, and documented your WasmEdge plugin, it’s time to publish it for others to use. You need to follow following steps for publishing your plugin:
 
-## Exporting the SDKs in Rust
+## Provide bindings for Rust guests {#exporting-the-sdks-in-rust}
 
-In addition to C and C++ SDKs, you can also create an SDK for Rust developers. This involves creating a Rust library that provides a Rust interface to your plugin's functionality.
+Rust guest bindings are a Cargo library. They declare the module and function names that a Wasm guest imports. A guest application adds this crate as a dependency and compiles it into the Wasm binary. For a working example, see the [WASI logging guest bindings](https://github.com/WasmEdge/WasmEdge/blob/0.17.1/examples/plugin/wasi-logging/src/lib.rs).
 
-### Creating a Rust Library
-
-You can create a Rust library that provides a Rust interface to your plugin's functionality. This involves writing Rust code that calls the functions in your plugin and provides a Rust-friendly API.
-
-In the [wasmedge-image](../source/plugin/image.md) plugin's case, you might have something like this:
-
-```rust
-// lib.rs
-extern crate wasmedge_image;
-
-use wasmedge_image::Image;
-
-pub fn load_image(path: &str) -> Result<Image, wasmedge_image::Error> {
-Image::open(path)
-}
-```
-
-In this Rust library, a single `load_image` function is provided that calls the `open` function from the `wasmedge-image` plugin.
-
-### Building the Rust Library
-
-You can build your Rust library using Cargo, the Rust package manager. This will produce a `.so` file that can be loaded by the WasmEdge runtime.
-
-```bash
-cargo build --release
-```
-
-### Packaging the Rust SDK
-
-Package the Rust library and the header file into a tarball or a similar package format. This makes it easy for other developers to download and install your SDK.
-
-```bash
-tar czvf wasmedge_image_rust_sdk.tar.gz libwasmedge_image.so wasmedge_image.h
-```
-
-With this package, other rust developers can easily use your plugin in their applications. They just need to include your header file in their code, and link against your rust library when they compile their application.
+Publish the guest crate with its supported plug-in versions. Distribute the native plug-in library for each host platform you support. Document how to [load the plug-in in a Rust host](../../embed/use-case/plugin/rust_sdk.md) and include a guest that calls it.
 
 Now, when you're ready to publish your plugin and the corresponding SDK, can publish your plugin on the official WasmEdge [plugin repository](https://github.com/WasmEdge/WasmEdge/tree/master/plugins) by creating a pull request into it or any other repository of your choice. Make sure to include the documentation and any other resources (like test files) with your plugin.
 
