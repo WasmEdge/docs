@@ -10,25 +10,20 @@ The following is the guide to working with the WasmEdge Go API. You can embed th
 
 ### Install and build WasmEdge and WasmEdge Go SDK
 
-The WasmEdge-go requires Golang version >= 1.16. Please check your Golang version before installation. You can [download Golang here](https://golang.org/dl/).
+The [Go SDK v0.14.0](reference/latest.md#getting-started) requires Go 1.22 or later and the WasmEdge 0.14.0 shared library. Check your compiler with `go version`, then [install the matching runtime](../../start/install.md) in your development environment. On Linux or macOS:
 
 ```bash
-$ go version
-go version go1.16.5 linux/amd64
+curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- -v 0.14.0
+source "$HOME/.wasmedge/env"
 ```
 
-Meanwhile, please ensure you have installed [WasmEdge](../../start/install.md#install) with the same `WasmEdge-go` release version.
+In the Go module that will host WasmEdge, add the SDK dependency:
 
 ```bash
-curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- -v {{ wasmedge_go_version }}
+go get github.com/second-state/WasmEdge-go/wasmedge@v0.14.0
 ```
 
-Install the `WasmEdge-go` package and build in your Go project directory:
-
-```bash
-go get github.com/second-state/WasmEdge-go/wasmedge@v{{ wasmedge_go_version }}
-go build
-```
+Next, [load a Wasm module and call an exported function from Go](function.md).
 
 ### Build WasmEdge-go Extensions
 

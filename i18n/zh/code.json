@@ -269,5 +269,62 @@
   "theme.tags.tagsPageTitle": {
     "message": "标签",
     "description": "The title of the tag list page"
+  },
+  "home.title": {
+    "message": "WasmEdge 文档"
+  },
+  "home.description": {
+    "message": "在命令行、现有应用或容器环境中运行 WebAssembly。"
+  },
+  "home.contribute": {
+    "message": "为 WasmEdge 做贡献"
+  },
+  "home.firstContribution": {
+    "message": "提交第一次贡献"
+  },
+  "home.build": {
+    "message": "从源码构建 WasmEdge"
+  },
+  "home.more": {
+    "message": "更多文档"
+  },
+  "home.write": {
+    "message": "编写 Wasm 应用"
+  },
+  "home.about": {
+    "message": "了解 WasmEdge"
+  },
+  "home.releases": {
+    "message": "版本发布"
+  },
+  "home.cncf": {
+    "message": "WasmEdge 是云原生计算基金会（CNCF）的沙盒项目。"
+  },
+  "home.cli.title": {
+    "message": "在命令行中运行 Wasm"
+  },
+  "home.cli.description": {
+    "message": "安装运行时，在终端执行 .wasm 文件。"
+  },
+  "home.cli.install": {
+    "message": "安装"
+  },
+  "home.cli.plugins": {
+    "message": "使用插件"
+  },
+  "home.cli.reference": {
+    "message": "CLI 参考"
+  },
+  "home.sdk.title": {
+    "message": "在应用中嵌入 WasmEdge"
+  },
+  "home.sdk.description": {
+    "message": "通过 C API 或语言 SDK，在自己的应用中调用 Wasm 函数。"
+  },
+  "home.containers.title": {
+    "message": "集成容器与 Kubernetes"
+  },
+  "home.containers.description": {
+    "message": "在容器环境中启用 WasmEdge，或在现有集群上运行 Wasm 工作负载。"
   }
 }

@@ -2,115 +2,128 @@
 sidebar_position: 1
 ---
 
-# WasmEdge C SDK Introduction
+# Call a Wasm function from C
 
-The WasmEdge C API denotes an interface to embed the WasmEdge runtime into a C program. The following is the quick start guide for working with the C APIs of WasmEdge. For the details of the WasmEdge C API, please refer to the [complete documentation](reference/latest.md). Before programming with the WasmEdge C API, please [install WasmEdge](../../start/install.md#install) first.
+This guide builds a native C host that loads a Wasm module and calls its exported `fib` function. To compile your own C program into WebAssembly, follow [Build a Wasm application in C](../../develop/c/hello_world.md).
 
-The WasmEdge C API is also the fundamental API for other languages' SDK.
+## Build and run the C host {#quick-start-guide-for-the-wasmedge-runner}
 
-<!-- prettier-ignore -->
-:::note
-For all WASM example codes used in this chapter, users can convert `wat` to `wasm` through [wat2wasm](https://webassembly.github.io/wabt/demo/wat2wasm/) live tool.
-:::
+On Linux or macOS, [install WasmEdge](../../start/install.md) and have a C compiler, `curl` and [WABT](https://github.com/WebAssembly/wabt) available. Set `WASMEDGE_PREFIX` to the directory containing the installed `include` and `lib` folders. The example below uses the default per-user location.
 
-## Quick Start Guide for the WasmEdge Runner
-
-The following is an example of running a WASM file. Assume that the WASM file [fibonacci.wasm](https://github.com/WasmEdge/WasmEdge/raw/master/examples/wasm/fibonacci.wat) is copied into the current directory, and the C file `test_wasmedge.c` is as follows:
-Please Note: In the example directory, `fibonacci.wat` file is provided and users should convert it into corresponding wasm file using [WABT tool](https://github.com/WebAssembly/wabt)
-
-```c
-#include <wasmedge/wasmedge.h>
-#include <stdio.h>
-int main(int Argc, const char* Argv[]) {
-  /* Create the configure context and add the WASI support. */
-  /* This step is not necessary unless you need WASI support. */
-  WasmEdge_ConfigureContext *ConfCxt = WasmEdge_ConfigureCreate();
-  WasmEdge_ConfigureAddHostRegistration(ConfCxt, WasmEdge_HostRegistration_Wasi);
-  /* The configure and store context to the VM creation can be NULL. */
-  WasmEdge_VMContext *VMCxt = WasmEdge_VMCreate(ConfCxt, NULL);
-
-  /* The parameters and returns arrays. */
-  WasmEdge_Value Params[1] = { WasmEdge_ValueGenI32(32) };
-  WasmEdge_Value Returns[1];
-  /* Function name. */
-  WasmEdge_String FuncName = WasmEdge_StringCreateByCString("fib");
-  /* Run the WASM function from file. */
-  WasmEdge_Result Res = WasmEdge_VMRunWasmFromFile(VMCxt, Argv[1], FuncName, Params, 1, Returns, 1);
-
-  if (WasmEdge_ResultOK(Res)) {
-    printf("Get result: %d\n", WasmEdge_ValueGetI32(Returns[0]));
-  } else {
-    printf("Error message: %s\n", WasmEdge_ResultGetMessage(Res));
-  }
-
-  /* Resources deallocations. */
-  WasmEdge_VMDelete(VMCxt);
-  WasmEdge_ConfigureDelete(ConfCxt);
-  WasmEdge_StringDelete(FuncName);
-  return 0;
-}
-```
-
-This module defines `fib(0)` and `fib(1)` as 1, so `fib(32)` returns 3524578.
+Download the text-format module and convert it to a Wasm binary.
 
 ```bash
-$ gcc test_wasmedge.c -lwasmedge -o test_wasmedge
-$ ./test_wasmedge fibonacci.wasm
-Get result: 3524578
+WASMEDGE_PREFIX="$HOME/.wasmedge"
+curl -fL https://raw.githubusercontent.com/WasmEdge/WasmEdge/{{ wasmedge_version }}/examples/wasm/fibonacci.wat -o fibonacci.wat
+wat2wasm fibonacci.wat -o fibonacci.wasm
 ```
 
-## Quick Start Guide for the WasmEdge AOT compiler
-
-Assume that the WASM file [fibonacci.wasm](https://github.com/WasmEdge/WasmEdge/raw/master/examples/wasm/fibonacci.wat) is copied into the current directory, and the C file `test_wasmedge_compiler.c` is as follows:
-Please Note: In the example directory, `fibonacci.wat` file is provided and users should convert it into corresponding wasm file using [WABT tool](https://github.com/WebAssembly/wabt)
+Save the C host as `host.c`. It creates a VM, passes one integer to the module, and reads the returned integer.
 
 ```c
-#include <wasmedge/wasmedge.h>
 #include <stdio.h>
-int main(int Argc, const char* Argv[]) {
-  /* Create the configure context. */
-  WasmEdge_ConfigureContext *ConfCxt = WasmEdge_ConfigureCreate();
-  /* ... Adjust settings in the configure context. */
-  /* Result. */
-  WasmEdge_Result Res;
+#include <wasmedge/wasmedge.h>
 
-  /* Create the compiler context. The configure context can be NULL. */
-  WasmEdge_CompilerContext *CompilerCxt = WasmEdge_CompilerCreate(ConfCxt);
-  /* Compile the WASM file with input and output paths. */
-  Res = WasmEdge_CompilerCompile(CompilerCxt, Argv[1], Argv[2]);
-  if (!WasmEdge_ResultOK(Res)) {
-    printf("Compilation failed: %s\n", WasmEdge_ResultGetMessage(Res));
+int main(int argc, char **argv) {
+  if (argc != 2) {
+    fprintf(stderr, "Usage: %s module.wasm\n", argv[0]);
     return 1;
   }
 
-  WasmEdge_CompilerDelete(CompilerCxt);
-  WasmEdge_ConfigureDelete(ConfCxt);
+  WasmEdge_ConfigureContext *config = WasmEdge_ConfigureCreate();
+  WasmEdge_VMContext *vm = WasmEdge_VMCreate(config, NULL);
+  WasmEdge_String name = WasmEdge_StringCreateByCString("fib");
+  WasmEdge_Value input = WasmEdge_ValueGenI32(32);
+  WasmEdge_Value output;
+  WasmEdge_Result result =
+      WasmEdge_VMRunWasmFromFile(vm, argv[1], name, &input, 1, &output, 1);
+
+  if (WasmEdge_ResultOK(result)) {
+    printf("fib(32) = %d\n", WasmEdge_ValueGetI32(output));
+  } else {
+    fprintf(stderr, "%s\n", WasmEdge_ResultGetMessage(result));
+  }
+
+  WasmEdge_StringDelete(name);
+  WasmEdge_VMDelete(vm);
+  WasmEdge_ConfigureDelete(config);
+  return WasmEdge_ResultOK(result) ? 0 : 1;
+}
+```
+
+Link the host against the WasmEdge shared library, then run it.
+
+```bash
+cc host.c -I"$WASMEDGE_PREFIX/include" -L"$WASMEDGE_PREFIX/lib" \
+  -Wl,-rpath,"$WASMEDGE_PREFIX/lib" -lwasmedge -o host
+./host fibonacci.wasm
+```
+
+The example module defines both `fib(0)` and `fib(1)` as 1. You should see:
+
+```text
+fib(32) = 3524578
+```
+
+## Next integration tasks {#examples}
+
+- [Link with a shared or static library](library.md).
+- [Expose host functions](host_function.md) and [pass external references](externref.md).
+- [Run multiple Wasm modules](multiple_modules.md) or [load a runtime plug-in](../use-case/plugin/c_sdk.md).
+- [Check the current C API reference](reference/latest.md) or [upgrade from 0.17.2 to 0.18.0](reference/upgrade_to_0.18.0.md).
+
+## Compile and run the module in AOT mode {#quick-start-guide-for-the-wasmedge-aot-compiler}
+
+To compile the same module ahead of time, save this program as `compiler.c`. This step requires a WasmEdge build with AOT support.
+
+```c
+#include <stdio.h>
+#include <wasmedge/wasmedge.h>
+
+int main(int argc, char **argv) {
+  if (argc != 3) {
+    fprintf(stderr, "Usage: %s input.wasm output.wasm\n", argv[0]);
+    return 1;
+  }
+
+  WasmEdge_CompilerContext *compiler = WasmEdge_CompilerCreate(NULL);
+  if (compiler == NULL) {
+    fprintf(stderr, "AOT compiler unavailable\n");
+    return 1;
+  }
+  WasmEdge_Result result = WasmEdge_CompilerCompile(compiler, argv[1], argv[2]);
+  WasmEdge_CompilerDelete(compiler);
+  if (!WasmEdge_ResultOK(result)) {
+    fprintf(stderr, "%s\n", WasmEdge_ResultGetMessage(result));
+    return 1;
+  }
   return 0;
 }
 ```
 
-Then you can compile and run (the output file is `fibonacci_aot.wasm`):
-
 ```bash
-$ gcc test_wasmedge_compiler.c -lwasmedge -o test_wasmedge_compiler
-$ ./test_wasmedge_compiler fibonacci.wasm fibonacci_aot.wasm
+cc compiler.c -I"$WASMEDGE_PREFIX/include" -L"$WASMEDGE_PREFIX/lib" \
+  -Wl,-rpath,"$WASMEDGE_PREFIX/lib" -lwasmedge -o compiler
+./compiler fibonacci.wasm fibonacci_aot.wasm
 ```
 
-To run the compiled file in AOT mode, add this line before `WasmEdge_VMCreate()` in `test_wasmedge.c`:
+Since 0.17.0, the host must select AOT mode to load the compiled code. Insert this line immediately before `WasmEdge_VMCreate` in `host.c`:
 
 ```c
-WasmEdge_ConfigureSetRunMode(ConfCxt, WasmEdge_RunMode_AOT);
+WasmEdge_ConfigureSetRunMode(config, WasmEdge_RunMode_AOT);
 ```
 
-Build a second runner and execute the AOT file:
+Rebuild the host and run it with the compiled module. Expect the same result, `fib(32) = 3524578`.
 
 ```bash
-$ gcc test_wasmedge.c -lwasmedge -o test_wasmedge_aot
-$ ./test_wasmedge_aot fibonacci_aot.wasm
-Get result: 3524578
+cc host.c -I"$WASMEDGE_PREFIX/include" -L"$WASMEDGE_PREFIX/lib" \
+  -Wl,-rpath,"$WASMEDGE_PREFIX/lib" -lwasmedge -o host
+./host fibonacci_aot.wasm
 ```
 
-## API References
+## C API references by version {#api-references}
+
+Choose the API reference that matches the runtime you link against. See the [ABI compatibility table](reference/latest.md#abi-compatibility) for shared library versions.
 
 - [0.18.1](reference/latest.md)
 - [0.17.2](reference/0.17.x.md)
@@ -122,10 +135,3 @@ Get result: 3524578
 - [0.11.2](reference/0.11.x.md)
 - [0.10.1](reference/0.10.x.md)
 - [0.9.1](reference/0.9.x.md)
-
-## Examples
-
-- Link with the [WasmEdge library](library.md)
-- Use the [external reference](externref.md) of WebAssembly input and output in C/C++
-- Implement the [host functions](host_function.md) in C/C++
-- [Multiple WASM Module Example](multiple_modules.md)

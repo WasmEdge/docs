@@ -4,11 +4,14 @@ sidebar_position: 2
 
 # Quick start with Docker
 
-In this guide, we will walk you through how to quickly run WasmEdge apps in Docker Desktop. There is no additional dependencies as the entire development and runtime environments are managed by Docker Desktop.
+These examples run packaged Wasm applications using Docker Desktop’s native Wasm workloads feature.
 
 <!-- prettier-ignore -->
 :::note
-If you are not using Docker Desktop, [get started here](quick_start.md).
+Docker Desktop has deprecated its [native Wasm workloads feature](https://docs.docker.com/desktop/features/wasm/) and plans to remove it in a future release. See [Run WasmEdge with Docker](../../develop/deploy/docker_wasm.md) to choose a container setup.
+
+To run a local Wasm file, use the [CLI quick start](../cli-quickstart.md).
+
 :::
 
 We will cover the following examples.
@@ -21,7 +24,7 @@ In this quick start guide, we cover how to run WASM container apps using Docker 
 
 ## Prerequisite
 
-In Docker Desktop settings, enable the containerd image store and **Enable Wasm** under **Beta features**, then apply the changes to install the WasmEdge shim. Docker has deprecated this feature. See [Docker’s Wasm workload instructions](https://docs.docker.com/desktop/features/wasm/).
+These examples require a Docker Desktop installation that still offers native Wasm workloads. In Docker Desktop settings, enable the containerd image store, select **Enable Wasm** under **Beta features**, and apply the changes to install the WasmEdge shim. See [Docker’s setup instructions](https://docs.docker.com/desktop/features/wasm/#turn-on-wasm-workloads).
 
 ![Docker config](docker_config.png)
 

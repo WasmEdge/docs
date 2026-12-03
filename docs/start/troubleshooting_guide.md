@@ -24,7 +24,7 @@ Runtime errors can occur for a variety of reasons. Here are some common causes a
 
 2. **Incompatible Wasm Files**: Not all Wasm files are compatible with WasmEdge. If the Wasm file uses features or instructions that are not supported by WasmEdge, it may fail to execute. Make sure the Wasm file is compatible with WasmEdge.
 
-3. **Plugin Issues**: If you're using plugins and they're causing issues, make sure the plugins are correctly installed and configured. Check the [plugin documentation](https://wasmedge.org/docs/category/wasmedge-plugin-system) for any specific requirements or known issues.
+3. **Plug-in loading errors**: Check [the installation path, runtime version, and native dependencies](use-plugins.md#if-the-application-cannot-use-the-plug-in).
 
 ## Performance Issues
 

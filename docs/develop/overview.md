@@ -1,18 +1,18 @@
 ---
 sidebar_position: 1
-displayed_sidebar: developSidebar
 ---
 
-# Develop WASM Apps
+# Write a WebAssembly application
 
-A fundamental value proposition of WebAssembly is that it supports multiple programming languages. WebAssembly is a "managed runtime" for many programming languages including [C/C++](/category/develop-wasm-apps-in-cc), [Rust](/category/develop-wasm-apps-in-rust), [Go](/category/develop-wasm-apps-in-go), and even [JavaScript](/category/develop-wasm-apps-in-javascript).
+Use these guides if you are writing the program that runs **inside WasmEdge**. Start with the language of your application.
 
-- For compiled languages (e.g., C and Rust), WasmEdge WebAssembly provides a safe, secure, isolated, and containerized runtime as opposed to Native Client (NaCl).
-- For interpreted or managed languages (e.g., JavaScript), WasmEdge WebAssembly provides a secure, fast, lightweight, and containerized runtime instead of Docker + guest OS + native interpreter.
+| Language | First application |
+| --- | --- |
+| Rust | [Set up the Rust toolchain](rust/setup.md), then [build and run a Rust module](rust/hello_world.md). |
+| Go | Compile a WASI program with the [standard Go compiler](go/native-go-wasi.md) or [TinyGo](go/hello_world.md). |
+| C / C++ | [Compile and run a C program with Emscripten](c/hello_world.md). |
+| JavaScript | [Run a script with QuickJS on WasmEdge](javascript/hello_world.md). |
 
-This chapter will discuss how to compile sources into WebAssembly in different languages and run them in WasmEdge.
+Once your first program runs, try [serving HTTP from Rust](rust/http_service/server.md), [using sockets in C](c/networking.md), or [loading JavaScript modules](javascript/modules.md).
 
-- Develop WebAssembly apps from your programming languages from [Rust](/category/develop-wasm-apps-in-rust), [C/C++](/category/develop-wasm-apps-in-cc), [JavaScript](/category/develop-wasm-apps-in-javascript), [Go](/category/develop-wasm-apps-in-go), and many other languages.
-- [Deploy WASM Apps with the existing container toolings](/category/deploy-wasmedge-apps-in-kubernetes)
-
-Besides this, we also have two more guides for [Embedding WASM Functions](../embed/overview.md) and [Contributing](../contribute/overview.md) to WasmEdge.
+If your application needs to **load and call someone else's Wasm module**, choose the [host SDK for your application](../embed/overview.md). To run an application you already have, see the [runtime quick start](../start/cli-quickstart.md) or [container and Kubernetes guides](deploy/intro.md).

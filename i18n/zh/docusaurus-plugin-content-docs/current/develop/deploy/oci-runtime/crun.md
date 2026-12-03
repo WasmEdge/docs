@@ -4,20 +4,13 @@ sidebar_position: 2
 
 # Deploy with crun
 
-The [crun project](https://github.com/containers/crun) has WasmEdge support baked in. This chapter will walk you through deploying WASM images with crun.
+如果 Podman、containerd 或 CRI-O 将通过 crun 启动 Wasm 工作负载，请在宿主机上配置 crun。先确认所用程序支持 WasmEdge，再通过实际启动容器的工具运行示例。
 
 ## Fedora Platform
 
-The crun fedora package has WasmEdge as the default WebAssembly Runtime. So the easiest way to deploy WasmEdge with crun is on the Fedora Linux distribution. Please refer to the [next section](#other-linux-platforms) for the other Linux distributions.
+在 Fedora 上，软件包名称和安装路径取决于发行版版本。请先阅读 [Fedora 安装指南](../../../start/getting-started/quick_start_redhat.md#安装)。如果软件包安装了单独的 `crun-wasm` 程序，请检查该程序并将它的路径传给 Podman。
 
-First, install crun and WasmEdge on your fedora machine.
-
-```bash
-sudo dnf -y install wasmedge
-sudo dnf -y install crun
-```
-
-Next, run `crun -v` to check if you installed successfully.
+支持 WasmEdge 的程序会在功能列表中列出 `+WASM:wasmedge`，如下例所示。
 
 ```bash
 crun -v
@@ -29,9 +22,7 @@ spec: 1.0.0
 +SYSTEMD +SELINUX +APPARMOR +CAP +SECCOMP +EBPF +CRIU +LIBKRUN +WASM:wasmedge +YAJL
 ```
 
-You can see that crun has WasmEdge package already.
-
-Next, you can run WASM apps on your [fedora machine](../../../start/getting-started/quick_start_redhat.md).
+[通过 Podman 运行示例](../podman.md)，或在宿主机上配置 [containerd](../cri-runtime/containerd-crun.md) 或 [CRI-O](../cri-runtime/crio-crun.md)。
 
 ## Other Linux Platforms
 
@@ -44,7 +35,7 @@ The [GitHub repo](https://github.com/second-state/wasmedge-containers-examples/)
 
 ### Prerequisites
 
-1. Make sure you have installed [WasmEdge](../../../start/install.md#install)
+1. 确认已[安装 WasmEdge](../../../start/install.md#安装)
 
 2. Build and configure crun with WasmEdge support
 

@@ -4,6 +4,8 @@ sidebar_position: 1
 
 # Install Notes
 
+## Install the Go SDK example dependencies {#install-wasmedge-go-sdk-as-an-example}
+
 This example runs a precompiled Rust WebAssembly module in a Go host using the WasmEdge Go SDK and wasmedge-bindgen. Its [go.mod](https://github.com/second-state/WasmEdge-go-examples/blob/master/go_BindgenFuncs/go.mod) requires Go 1.22 or later and pins WasmEdge-go to v0.14.0. Install the matching WasmEdge runtime before building the example.
 
 ```bash

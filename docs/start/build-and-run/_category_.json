@@ -1,8 +1,9 @@
 {
-  "label": "Running with WasmEdge",
+  "label": "CLI reference",
   "position": 5,
   "link": {
     "type": "generated-index",
-    "description": "In this chapter, we will discuss WasmEdge CLIs and how to leverage Docker + WASM to run build, share, and run your WASM apps."
+    "description": "Commands and options for executing, inspecting and compiling WebAssembly modules.",
+    "slug": "/category/running-with-wasmedge"
   }
 }

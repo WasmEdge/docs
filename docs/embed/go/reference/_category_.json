@@ -1,8 +1,9 @@
 {
-  "label": "API Reference",
+  "label": "Go SDK reference and upgrades",
   "position": 7,
   "link": {
     "type": "generated-index",
-    "description": "In this chapter, we will discuss the WasmEdge Go API Reference."
+    "description": "Choose a Go SDK version or find a guide for upgrading your application.",
+    "slug": "/category/api-reference-1"
   }
 }

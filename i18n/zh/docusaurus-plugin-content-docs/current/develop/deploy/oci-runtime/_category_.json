@@ -1,8 +1,9 @@
 {
-  "label": "Low level runtime support",
+  "label": "OCI runtimes",
   "position": 5,
   "link": {
     "type": "generated-index",
-    "description": "In this chapter, we will introduce integrations between WasmEdge and low level runtimes,like containerd and crun."
+    "description": "Integrate WasmEdge with an OCI runtime.",
+    "slug": "/category/low-level-runtime-support"
   }
 }

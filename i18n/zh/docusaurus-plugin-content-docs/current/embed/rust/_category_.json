@@ -1,8 +1,9 @@
 {
-  "label": "Rust SDK for Embedding WasmEdge",
+  "label": "Rust SDK",
   "position": 5,
   "link": {
     "type": "generated-index",
-    "description": "we will learn how to Embed WasmEdge in your Rust host applications"
+    "description": "Run WebAssembly modules inside a Rust application.",
+    "slug": "/category/rust-sdk-for-embedding-wasmedge"
   }
 }

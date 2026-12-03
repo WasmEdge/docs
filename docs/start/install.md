@@ -8,7 +8,7 @@ This chapter will discuss ways to install and uninstall the WasmEdge Runtime on 
 
 <!-- prettier-ignore -->
 :::note
-Docker Desktop can install the WasmEdge shim when you enable Wasm workloads. To use this integration, follow the [Docker Desktop quick start](getting-started/quick_start_docker.md).
+Docker Desktop has deprecated its [native Wasm workloads feature](https://docs.docker.com/desktop/features/wasm/) and plans to remove it in a future release. See [Run WasmEdge with Docker](../develop/deploy/docker_wasm.md) to choose a container setup. On Docker Desktop versions that still support Wasm workloads, enabling the feature installs the WasmEdge shim. Follow the [Docker Desktop quick start](getting-started/quick_start_docker.md) to run a workload.
 :::
 
 ## Install
@@ -64,7 +64,7 @@ WasmEdge plug-ins are pre-built native modules that provide additional functiona
 curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- --plugins wasi_nn-ggml
 ```
 
-On Linux x86_64, you can install WASI-Crypto and the WASI-NN GGML backend together:
+WASI-Logging has been bundled with the runtime since 0.14.1. On Linux x86_64, you can install WASI-Crypto and the WASI-NN GGML backend together:
 
 ```bash
 curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- --plugins wasi_crypto wasi_nn-ggml
@@ -76,26 +76,9 @@ The installer downloads the plug-in files from the WasmEdge release on GitHub, u
 :::note
 Choose one prebuilt WASI-NN backend per installation. To use multiple backends in one plug-in, [build WASI-NN from source](../contribute/source/plugin/wasi_nn.md).
 
-Since WasmEdge `0.14.1`, the WASI-Logging plug-in is bundled into the WasmEdge shared library and is not necessary to be installed.
+Check the [plug-in compatibility table](wasmedge/extensions/plugins.md#plug-in-compatibility) for installer keys, platform and version support, bundled or removed plug-ins, and links to dependency instructions.
 
-Some of plug-ins need dependencies. Please follow the guide in the comment column to install the dependencies.
 :::
-
-The table lists the plug-ins supported by `install.sh` for WasmEdge 0.18.1. Other prebuilt plug-ins, including [Piper](#piper-dependencies), Whisper, FFmpeg, and Stable Diffusion, can be downloaded from the [0.18.1 release](https://github.com/WasmEdge/WasmEdge/releases/tag/0.18.1). Choose an archive for your platform and runtime version and extract the plug-in library into the plug-in directory.
-
-| Plug-in | Parameter | Supported Platforms | Versions | Comment |
-|---------|-----------|---------------------|----------|---------|
-| WASI-Crypto | `wasi_crypto` | Linux (`x86_64`, `aarch64`) | Since `0.10.1` | |
-| WASI-NN OpenVINO backend | `wasi_nn-openvino` | Linux (`x86_64`, Ubuntu only) | Since `0.10.1` | Users should install the [OpenVINO dependency](#openvino-dependencies). |
-| WASI-NN PyTorch backend | `wasi_nn-pytorch` | Linux (`x86_64`) | Since `0.11.1` | Users should install the [PyTorch dependency](#pytorch-dependencies). |
-| WASI-NN TensorFlow-Lite backend | `wasi_nn-tensorflowlite` | Linux (`x86_64`, `aarch64`), macOS (`arm64`) | Since `0.11.2` | [Dependency](#tensorflow-lite-dependencies) installed automatically by installer. |
-| WASI-NN GGML backend | `wasi_nn-ggml` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.13.4` | [Notes for the dependency](#ggml-dependencies) |
-| Image | `wasmedge_image` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.13.0` | |
-| TensorFlow | `wasmedge_tensorflow` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.13.0` | [Dependency](#tensorflow-dependencies) installed automatically by installer. |
-| TensorFlow-Lite | `wasmedge_tensorflowlite` | Linux (`x86_64`, `aarch64`), MacOS (`x86_64`, `arm64`) | Since `0.13.0` | [Dependency](#tensorflow-lite-dependencies) installed automatically by installer. |
-| WASM-eBPF | `wasm_bpf` | Linux (`x86_64`) | Since `0.13.2` | |
-
-For further details of each plug-ins, please follow the [plug-in page](wasmedge/extensions/plugins.md).
 
 ### Windows
 
