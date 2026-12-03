@@ -4,7 +4,7 @@ sidebar_position: 11
 
 # WasmEdge DockerSlim
 
-The `wasmedge/slim:{version}` Docker images provide slim WasmEdge images built with [DockerSlim](https://dockersl.im) every release.
+DockerSlim images are available for older WasmEdge releases. The latest stable tags are [`slim:0.13.5`](https://hub.docker.com/r/wasmedge/slim/tags), [`slim-runtime:0.13.5`](https://hub.docker.com/r/wasmedge/slim-runtime/tags), and [`slim-tf:0.12.1`](https://hub.docker.com/r/wasmedge/slim-tf/tags).
 
 - Image `wasmedge/slim-runtime:{version}` includes only WasmEdge runtime with `wasmedge` command.
 - Image `wasmedge/slim:{version}` includes the following command line utilities:
@@ -12,7 +12,7 @@ The `wasmedge/slim:{version}` Docker images provide slim WasmEdge images built w
   - `wasmedge compile`
 - Image `wasmedge/slim-tf:{version}` includes the following command line utilities:
   - `wasmedge`
-  - `wasmedge compile`
+  - `wasmedgec`
   - `wasmedge-tensorflow-lite`
   - `wasmedge-tensorflow`
   - `show-tflite-tensor`
@@ -25,12 +25,12 @@ The usage of `wasmedgec` is equal to `wasmedge compile`. We decide to deprecate 
 
 ## Examples
 
-Use `wasmedge compile` and `wasmedge` ([link](https://github.com/WasmEdge/WasmEdge/tree/master/examples/wasm)):
+With `hello.wasm` from the [hello example](https://github.com/WasmEdge/WasmEdge/tree/0.13.5/examples/wasm/hello) in your working directory, compile and run it using the linux/amd64 image:
 
 ```bash
-$ docker pull wasmedge/slim:{{ wasmedge_version }}
+$ docker pull wasmedge/slim:0.13.5
 
-$ docker run -it --rm -v $PWD:/app wasmedge/slim:{{ wasmedge_version }} wasmedge compile hello.wasm hello.aot.wasm
+$ docker run -it --rm -v $PWD:/app wasmedge/slim:0.13.5 wasmedge compile hello.wasm hello.aot.wasm
 [2022-07-07 08:15:49.154] [info] compile start
 [2022-07-07 08:15:49.163] [info] verify start
 [2022-07-07 08:15:49.169] [info] optimize start
@@ -39,21 +39,22 @@ $ docker run -it --rm -v $PWD:/app wasmedge/slim:{{ wasmedge_version }} wasmedge
 [2022-07-07 08:15:50.421] [info] compile done
 [2022-07-07 08:15:50.422] [info] output start
 
-$ docker run -it --rm -v $PWD:/app wasmedge/slim:{{ wasmedge_version }} wasmedge --run-mode=aot hello.aot.wasm world
+$ docker run -it --rm -v $PWD:/app wasmedge/slim:0.13.5 wasmedge hello.aot.wasm world
 hello
 world
 ```
 
-Use `wasmedge-tensorflow-lite` ([link](https://github.com/WasmEdge/WasmEdge/tree/master/examples/js)):
+Use `wasmedge-tensorflow-lite` ([link](https://github.com/WasmEdge/WasmEdge/tree/0.12.1/examples/js)):
 
 ```bash
-$ docker pull wasmedge/slim-tf:{{ wasmedge_version }}
+$ docker pull wasmedge/slim-tf:0.12.1
+$ wget https://raw.githubusercontent.com/WasmEdge/WasmEdge/0.12.1/examples/js/qjs_tf.wasm
 $ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/aiy_food_V1_labelmap.txt
 $ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/food.jpg
 $ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/lite-model_aiy_vision_classifier_food_V1_1.tflite
 $ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/main.js
 
-$ docker run -it --rm -v $PWD:/app wasmedge/slim-tf:{{ wasmedge_version }} wasmedge-tensorflow-lite --dir .:. qjs_tf.wasm main.js
+$ docker run -it --rm -v $PWD:/app wasmedge/slim-tf:0.12.1 wasmedge-tensorflow-lite --dir .:. qjs_tf.wasm main.js
 label:
 Hot dog
 confidence:

@@ -2,15 +2,15 @@
 sidebar_position: 1
 ---
 
-# C API 0.18.0 Documentation
+# C API 0.18.1 Documentation
 
-[WasmEdge C API](https://github.com/WasmEdge/WasmEdge/blob/master/include/api/wasmedge/wasmedge.h) denotes an interface to access the WasmEdge runtime at version `{{ wasmedge_version }}`. The following are the guides to working with the C APIs of WasmEdge.
+Use the [WasmEdge C API](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/include/api/wasmedge/wasmedge.h) to load WebAssembly modules, call exported functions, and register host functions in a C application.
 
 ## WasmEdge Installation
 
 ### Download And Install
 
-The easiest way to install WasmEdge is to run the following command. Your system should have `git` and `wget` as prerequisites.
+Run the installer with Bash, Python, `which`, `git`, and `curl` available on your system.
 
 ```bash
 curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- -v {{ wasmedge_version }}
@@ -1049,39 +1049,41 @@ In this partition, we will introduce the functions of `WasmEdge_VMContext` objec
 
 ### WASM Execution Example With VM Context
 
-The following shows the example of running the WASM for getting the Fibonacci. This example uses the [fibonacci.wat](https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/examples/wasm/fibonacci.wat).
-
-<!-- prettier-ignore -->
-:::note
-`fibonacci.wat` file is provided in text format. Users should convert it into corresponding WASM binary format by using [WABT tool](https://github.com/WebAssembly/wabt).
-:::
+The following examples call `fib` in the [upstream Fibonacci module](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/examples/wasm/fibonacci.wat).
 
 ```wasm
 (module
-  (export "fib" (func $fib))
-  (func $fib (param $n i32) (result i32)
-    (if
-      (i32.lt_s (get_local $n)(i32.const 2))
-      (return (i32.const 1))
-    )
-    (return
-      (i32.add
-        (call $fib (i32.sub (get_local $n)(i32.const 2)))
-        (call $fib (i32.sub (get_local $n)(i32.const 1)))
-      )
-    )
+  (func $fib (export "fib") (param $n i32) (result i32)
+    local.get $n
+    i32.const 2
+    i32.lt_s
+    if
+      i32.const 1
+      return
+    end
+    local.get $n
+    i32.const 2
+    i32.sub
+    call $fib
+    local.get $n
+    i32.const 1
+    i32.sub
+    call $fib
+    i32.add
+    return
   )
 )
 ```
 
+Save the module as `fibonacci.wat` and compile it with [WABT](https://github.com/WebAssembly/wabt):
+
+```bash
+wat2wasm fibonacci.wat -o fibonacci.wasm
+```
+
 1. Run WASM functions rapidly
 
-   Assume that the WASM file [`fibonacci.wasm`](https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/examples/wasm/fibonacci.wat) is copied into the current directory, and the C file `test.c` is as following:
-
-   <!-- prettier-ignore -->
-   :::note
-   `fibonacci.wat` file is provided in text format. Users should convert it into corresponding WASM binary format by using [WABT tool](https://github.com/WebAssembly/wabt).
-   :::
+   Save the following program as `test.c` in the same directory as `fibonacci.wasm`:
 
    ```c
    #include <stdio.h>
@@ -2628,7 +2630,7 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
    The example of an `add` host function to add 2 `i32` values:
 
    ```c
-   WasmEdge_Result Add(void *, const WasmEdge_CallingFrameContext *,
+   WasmEdge_Result Add(void *Data, const WasmEdge_CallingFrameContext *CallFrameCxt,
                        const WasmEdge_Value *In, WasmEdge_Value *Out) {
      /*
       * Params: {i32, i32}
@@ -2667,7 +2669,7 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
     * Developers should guarantee the life cycle of the data, and it can be
     * `NULL` if the external data is not needed.
     */
-   WasmEdge_FunctionTypeDelete(HostType);
+   WasmEdge_FunctionTypeDelete(HostFType);
 
    /*
     * If the function instance is __NOT__ added into a module instance context,
@@ -3264,12 +3266,12 @@ After loading the plug-ins, developers can list the loaded plug-in names.
 
 ```c
 WasmEdge_PluginLoadWithDefaultPaths();
-printf("Number of loaded plug-ins: %d\n", WasmEdge_PluginListPluginsLength());
+printf("Number of loaded plug-ins: %u\n", WasmEdge_PluginListPluginsLength());
 
 WasmEdge_String Names[20];
 uint32_t NumPlugins = WasmEdge_PluginListPlugins(Names, 20);
-for (int I = 0; I < NumPlugins; I++) {
-  printf("plug-in %d name: %s\n", I, Names[I].Buf);
+for (uint32_t I = 0; I < NumPlugins && I < 20; I++) {
+  printf("plug-in %u name: %s\n", I, Names[I].Buf);
 }
 ```
 
@@ -3287,33 +3289,33 @@ const WasmEdge_PluginContext *PluginCxt = WasmEdge_PluginFind(NameString);
 
 #### Create the module instance from a plug-in
 
-With the plug-in context, developers can create the module instances by the module name.
+Pass a descriptor name from `WasmEdge_PluginListModule()` to `WasmEdge_PluginCreateModule()`. For example, the `wasi_crypto_common` descriptor creates the module that guests import as `wasi_ephemeral_crypto_common`.
 
 ```c
 /* Assume that the `PluginCxt` is the context to the wasi_crypto plug-in. */
 
 /* List the available host modules in the plug-in. */
-WasmEdge_String Names[20];
-uint32_t ModuleLen = WasmEdge_PluginListModule(PluginCxt, Names, 20);
-for (uint32_t I = 0; I < ModuleLen; I++) {
+WasmEdge_String ModuleNames[20];
+uint32_t ModuleLen = WasmEdge_PluginListModule(PluginCxt, ModuleNames, 20);
+for (uint32_t I = 0; I < ModuleLen && I < 20; I++) {
   /* Will print the available host module names in the plug-in. */
-  printf("%s\n", Names[I].Buf);
+  printf("%s\n", ModuleNames[I].Buf);
 }
 /*
- * Will print here for the WASI-Crypto plug-in here:
- * wasi_ephemeral_crypto_asymmetric_common
- * wasi_ephemeral_crypto_common
- * wasi_ephemeral_crypto_kx
- * wasi_ephemeral_crypto_signatures
- * wasi_ephemeral_crypto_symmetric
+ * The WASI-Crypto plug-in provides these descriptors:
+ * wasi_crypto_asymmetric_common
+ * wasi_crypto_common
+ * wasi_crypto_kx
+ * wasi_crypto_signatures
+ * wasi_crypto_symmetric
  */
 
 /* Create a module instance from the plug-in by the module name. */
-const char ModuleName[] = "wasi_ephemeral_crypto_common";
-WasmEdge_String NameString =
+const char ModuleName[] = "wasi_crypto_common";
+WasmEdge_String ModuleNameString =
     WasmEdge_StringWrap(ModuleName, strlen(ModuleName));
 WasmEdge_ModuleInstanceContext *ModCxt =
-    WasmEdge_PluginCreateModule(PluginCxt, NameString);
+    WasmEdge_PluginCreateModule(PluginCxt, ModuleNameString);
 
 WasmEdge_ModuleInstanceDelete(ModCxt);
 ```

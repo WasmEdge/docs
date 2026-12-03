@@ -8,7 +8,7 @@ sidebar_position: 2
 
 <!-- prettier-ignore -->
 :::note
-Docker Desktop 4.15+ 已经在其分发二进制文件中打包了 WasmEdge。如果你使用 Docker Desktop，则无需再单独安装 WasmEdge。详情请查看[如何在 Docker Desktop 中运行 WasmEdge 应用](build-and-run/docker_wasm.md)。
+Docker Desktop 可以在启用 Wasm 工作负载时安装 WasmEdge shim。要使用此集成，请参阅 [Docker Desktop 快速入门](getting-started/quick_start_docker.md)。
 :::
 
 ## 安装
@@ -17,7 +17,7 @@ Docker Desktop 4.15+ 已经在其分发二进制文件中打包了 WasmEdge。�
 
 ### 通用的 Linux 和 MacOS 平台
 
-确保系统中已经安装了 `git` 和 `curl`，然后运行以下的命令安装 WasmEdge：
+确保系统中已经安装了 Bash、Python、`which`、`git` 和 `curl`，然后运行以下的命令安装 WasmEdge：
 
 ```bash
 curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash
@@ -46,7 +46,7 @@ VERSION={{ wasmedge_version }}
 curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- -v $VERSION
 ```
 
-如果你对 `master` 分支的 `HEAD` 构建感兴趣（这基本上是 WasmEdge 的每夜构建版本）。在这种情况下，可以直接从我们的 Github Action 的 CI artifact 下载发布包。[以下是一个示例链接](https://github.com/WasmEdge/WasmEdge/actions/workflows/release.yml)。
+需要开发版时，请从 [`master` 分支成功的 Core 工作流](https://github.com/WasmEdge/WasmEdge/actions/workflows/build.yml?query=branch%3Amaster)下载对应平台的构建产物。
 
 #### 带插件安装 WasmEdge
 
@@ -56,10 +56,10 @@ WasmEdge 插件是预构建的原生模块，为 WasmEdge 运行时提供额外�
 curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- --plugins wasi_nn-tensorflowlite
 ```
 
-若要安装多个插件，可以使用 `--plugins` 选项并传递插件列表。例如，以下命令安装了 `wasi-nn TensorFlow-Lite backend` 和 `wasmedge_tensorflow` 插件。
+若要安装多个插件，可以使用 `--plugins` 选项并传递插件列表。例如，以下命令在 Linux x86_64 上安装 WASI-Crypto 和 WASI-NN GGML 插件。
 
 ```bash
-curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- --plugins wasi_nn-tensorflowlite wasmedge_tensorflow
+curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- --plugins wasi_crypto wasi_nn-ggml
 ```
 
 安装程序会从 GitHub 上的 WasmEdge 发布中下载插件文件，解压然后复制到 `~/.wasmedge/plugin/` 文件夹（用户安装）或 `/usr/local/lib/wasmedge/` 文件夹（系统安装）。
@@ -77,7 +77,7 @@ WasmEdge 的 AI 插件，如用于 `WASI-NN` 插件的 `OpenVINO backend` 或 `P
 winget install wasmedge
 ```
 
-如果要安装插件，可以从 WasmEdge 发布页面下载插件二进制模块，解压然后复制到 `C:\Program Files\WasmEdge\lib` 目录下。
+如果要安装插件，可以从 WasmEdge 发布页面下载插件二进制模块，解压然后将插件 DLL 复制到 `%USERPROFILE%\.wasmedge\plugin`（如有需要，先创建目录）。
 
 ### Fedora 和 Red Hat Linux
 
@@ -89,7 +89,7 @@ dnf install wasmedge
 
 更多用法，请查阅 Fedora 文档。
 
-若要安装插件，可以从 WasmEdge 发布页面下载插件的二进制模块，解压然后复制到 `/usr/local/lib/wasmedge/` 目录下。
+若要安装插件，可以从 WasmEdge 发布页面下载插件的二进制模块，解压后将共享库复制到已安装的 `libwasmedge` 所在目录下的 `wasmedge` 子目录（例如 `/usr/lib64/wasmedge/`）。
 
 ## 安装内容
 
@@ -123,34 +123,24 @@ dnf install wasmedge
 
 WasmEdge 使用插件来扩展其功能。如果你想使用更多 WasmEdge 的功能，可以按下面的说明安装 WasmEdge 以及其插件和扩展：
 
-### TLS 插件
-
-WasmEdge TLS 插件利用本机 OpenSSL 库来支持 WasmEdge sockets 的 HTTPS 和 TLS 请求。如果要在 Linux 上安装 WasmEdge TLS 插件，则在安装 WasmEdge 后运行以下命令：
-
-```bash
-wget https://github.com/WasmEdge/WasmEdge/releases/download/0.13.4/WasmEdge-plugin-wasmedge_rustls-0.13.4-manylinux2014_x86_64.tar.gz
-tar xf WasmEdge-plugin-wasmedge_rustls-0.13.4-manylinux2014_x86_64.tar.gz
-
-# If you only installed WasmEdge for the local user
-cp libwasmedge_rustls.so ~/.wasmedge/plugin/
-
-# If you installed Wasmedge at /usr/local for all users
-sudo mkdir -p /usr/local/lib/wasmedge/
-sudo cp libwasmedge_rustls.so /usr/local/lib/wasmedge/
-```
-
-安装完成后，在 [Rust 中的 HTTPS 请求](../develop/rust/http_service/client.md) 章节中查看如何使用 Rust 运行 HTTPS 服务。
+WASI-Logging 自 0.14.1 起随运行时提供。可在[插件目录](wasmedge/extensions/plugins.md)查看各平台提供的预编译插件。
 
 ### WASI-NN 插件
 
-WasmEdge 支持多种 `WASI-NN` 的后端。
+安装预编译 WASI-NN 插件时请选择一个后端。如需同时使用多个后端，可以[从源码构建](../contribute/source/plugin/wasi_nn.md)。
 
-- [ggml 后端](#wasi-nn-plug-in-with-pytorch-backend)：支持 `Ubuntu 20.04 以上`、macOS (M1 和 M2) 和 `GPU (NVIDIA)`。
-- [PyTorch 后端](#wasi-nn-plug-in-with-pytorch-backend)：支持 `Ubuntu 20.04 以上` 和 `manylinux2014_x86_64`。
-- [OpenVINO™ 后端](#wasi-nn-plug-in-with-openvino-backend)：支持 `Ubuntu 20.04 以上`。
-- [TensorFlow-Lite 后端](#wasi-nn-plug-in-with-tensorflow-lite-backend)：支持 `Ubuntu 20.04 以上`，`manylinux2014_x86_64` 和 `manylinux2014_aarch64`。
+#### Piper 后端的依赖项
 
-注意这些后端是互斥的。开发者只能选择并安装一个后端用于 `WASI-NN` 插件。
+WasmEdge 0.18.1 的 Linux Piper 插件需要 `libonnxruntime.so.1` 和 ONNX Runtime 1.22.0 API。从 [Microsoft 的 ONNX Runtime 软件包](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.22.0) 中提取本机架构的共享库，并将其目录加入动态链接器的搜索路径。
+
+```bash
+# 对于 aarch64，请使用 linux-arm64。
+platform=linux-x64
+curl -fL https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.22.0/microsoft.ml.onnxruntime.1.22.0.nupkg -o onnxruntime.nupkg
+mkdir -p onnxruntime-lib
+unzip -p onnxruntime.nupkg "runtimes/$platform/native/libonnxruntime.so" > onnxruntime-lib/libonnxruntime.so.1
+export LD_LIBRARY_PATH="$PWD/onnxruntime-lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+```
 
 #### 带有 ggml 后端的 WASI-NN 插件
 
@@ -170,25 +160,15 @@ apt update && apt install -y libopenblas-dev # You may need sudo if the user is 
 
 `WASI-NN` 插件与 `PyTorch` 后端允许 WasmEdge 应用执行 `PyTorch` 模型推理。要在 Linux 上安装带有 `WASI-NN PyTorch 后端` 的 WasmEdge，请在[运行安装命令](#generic-linux-and-macos)时使用 `--plugins wasi_nn-pytorch` 参数。
 
-`WASI-NN` 插件带有 `PyTorch` 后端依赖于 `libtorch` C++ 库来进行人工智能/机器学习计算。你需要安装[PyTorch 1.8.2 LTS](https://pytorch.org/get-started/locally/)的依赖项，以确保其正常工作。
+Ubuntu 20.04 和 manylinux_2_28 的 x86_64 插件均使用 C++11 ABI 版本的 libtorch 2.12.1。
 
 ```bash
-export PYTORCH_VERSION="1.8.2"
-# For the Ubuntu 20.04 or above, use the libtorch with cxx11 abi.
-export PYTORCH_ABI="libtorch-cxx11-abi"
-# For the manylinux2014, please use the without cxx11 abi version:
-#   export PYTORCH_ABI="libtorch"
-curl -s -L -O --remote-name-all https://download.pytorch.org/libtorch/lts/1.8/cpu/${PYTORCH_ABI}-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip
-unzip -q "${PYTORCH_ABI}-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip"
-rm -f "${PYTORCH_ABI}-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip"
-export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:$(pwd)/libtorch/lib
+PYTORCH_VERSION=2.12.1
+archive="libtorch-shared-with-deps-${PYTORCH_VERSION}%2Bcpu.zip"
+curl -fL "https://download.pytorch.org/libtorch/cpu/$archive" -o libtorch.zip
+unzip -q libtorch.zip
+export LD_LIBRARY_PATH="$PWD/libtorch/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 ```
-
-<!-- prettier-ignore -->
-:::note
-对于 `Ubuntu 20.04` 或更高版本，WasmEdge 安装程序将安装 `Ubuntu` 版本的 WasmEdge 及其插件。
-对于其他系统，WasmEdge 安装程序将安装 `manylinux2014` 版本，并且你应该使用不带 `cxx11-abi` 的 `libtorch`。
-:::
 
 安装完成后，请在 [Rust 中的 WASI-NN PyTorch 后端](../develop/rust/wasinn/pytorch) 章节中了解如何使用 `PyTorch` 运行人工智能推理。
 
@@ -196,15 +176,13 @@ export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:$(pwd)/libtorch/lib
 
 `WASI-NN` 插件与 `OpenVINO™` 后端允许 WasmEdge 应用执行 `OpenVINO™` 模型推理。要在 Linux 上安装带有 `WASI-NN OpenVINO™ 后端` 的 WasmEdge，请在[运行安装命令](#generic-linux-and-macos)时使用 `--plugins wasi_nn-openvino` 参数。
 
-`WASI-NN` 插件带有 `OpenVINO™` 后端依赖于 `OpenVINO™` C 库来进行人工智能/机器学习计算。[OpenVINO™](https://docs.openvino.ai/2023.0/openvino_docs_install_guides_installing_openvino_apt.html)（2023）依赖项。以下说明适用于 Ubuntu 20.04 及以上版本。
+Ubuntu 20.04 x86_64 插件使用 OpenVINO 2025.0.0。
 
 ```bash
-wget https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
-sudo apt-key add GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB
-echo "deb https://apt.repos.intel.com/openvino/2023 ubuntu20 main" | sudo tee /etc/apt/sources.list.d/intel-openvino-2023.list
+wget -qO- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | gpg --dearmor | sudo tee /usr/share/keyrings/intel-openvino.gpg >/dev/null
+echo "deb [signed-by=/usr/share/keyrings/intel-openvino.gpg] https://apt.repos.intel.com/openvino/2025 ubuntu20 main" | sudo tee /etc/apt/sources.list.d/intel-openvino-2025.list
 sudo apt update
-sudo apt-get -y install openvino
-ldconfig
+sudo apt install openvino-2025.0.0
 ```
 
 安装完成后，请在 [Rust 中的 WASI-NN OpenVINO™ 后端](../develop/rust/wasinn/openvino) 章节查看如何使用 `OpenVINO™` 运行人工智能推理。
@@ -261,22 +239,7 @@ WasmEdge-TensorflowLite 插件依赖于 `libtensorflowlite_c` 共享库来执行
 Then, go to [TensorFlow interface in Rust chapter](../develop/rust/wasinn/tf_plugin.md) to see how to run `WasmEdge-TensorFlowLite` functions.
 安装完成后，查看 [Rust 中的 TensorFlow 接口](../develop/rust/wasinn/tf_plugin.md) 章节了解如何运行 `WasmEdge-TensorFlowLite` 函数。
 
-## 安装 WasmEdge 扩展和依赖项
-
-<!-- prettier-ignore -->
-:::note
-WasmEdge 扩展自 `0.13.0` 版本起已被弃用，并由插件取代。支持扩展的最新版本是 `0.12.1`。当 WasmEdge 安装程序不再支持 `0.12.x` 版本时，本章节将被移除。
-:::note
-
-要安装 WasmEdge 扩展，请在使用 `-e` 选项指定查看，并安装 `0.13.0` 之前的版本。你也可以使用 `-e all` 安装所有支持的扩展。
-
-### WasmEdge 图像扩展
-
-WasmEdge 图像扩展（在 `0.13.0`后被 [WasmEdge-Image 插件](#wasmedge-image-plug-in) 取代）可以帮助开发者加载和解码 JPEG 和 PNG 图像，并将其转换为张量。要安装此扩展，请在[运行安装命令](#generic-linux-and-macos)时使用 `-e image` 参数。
-
-### WasmEdge Tensorflow 和 TensorFlow-Lite 带有 CLI 工具的扩展
-
-WasmEdge Tensorflow 扩展和 CLI 工具（在 `0.13.0` 后被 [WasmEdge-Tensorflow 插件](#wasmedge-tensorflow-plug-in) 和 [WasmEdge-TensorflowLite 插件](#wasmedge-tensorflow-lite-plug-in) 取代）可以帮助开发者执行类似于 Python 中的 `TensorFlow` 和 `TensorFlow-Lite` 模型推理。要安装此扩展，请在[运行安装命令](#generic-linux-and-macos)时使用 `-e tensorflow` 参数。
+WasmEdge 0.13.0 起使用插件提供此前扩展中的功能。旧版 `-e` 参数仅适用于历史版本的安装脚本。
 
 ## 卸载
 
@@ -322,42 +285,37 @@ winget uninstall wasmedge
 如果未使用安装程序安装 `WasmEdge-Tensorflow` 插件，你可以使用以下命令下载共享库：
 
 ```bash
-VERSION=TF-2.12.0-CC
-# For the WasmEdge versions before 0.13.0, please use the `TF-2.6.0-CC` version.
-PLATFORM=manylinux2014_x86_64
-# For the Linux aarch64 platforms, please use the `manylinux2014_aarch64`.
+VERSION=TF-2.21.0-CC
+PLATFORM=manylinux_2_28_x86_64
+# For the Linux aarch64 platforms, please use the `manylinux_2_28_aarch64`.
+# For the WasmEdge versions before 0.18.0, please use the `TF-2.12.0-CC` version
+# with the `manylinux2014_x86_64` or `manylinux2014_aarch64` platform.
 # For the MacOS x86_64 platforms, please use the `darwin_x86_64`.
 # For the MacOS arm64 platforms, please use the `darwin_arm64`.
-curl -s -L -O --remote-name-all https://github.com/second-state/WasmEdge-tensorflow-deps/releases/download/TF-2.12.0-CC/WasmEdge-tensorflow-deps-TF-TF-$VERSION-$PLATFORM.tar.gz
-tar -zxf WasmEdge-tensorflow-deps-TF-TF-$VERSION-$PLATFORM.tar.gz
-rm -f WasmEdge-tensorflow-deps-TF-TF-$VERSION-$PLATFORM.tar.gz
+curl -s -L -O --remote-name-all https://github.com/second-state/WasmEdge-tensorflow-deps/releases/download/$VERSION/WasmEdge-tensorflow-deps-TF-$VERSION-$PLATFORM.tar.gz
+tar -zxf WasmEdge-tensorflow-deps-TF-$VERSION-$PLATFORM.tar.gz
+rm -f WasmEdge-tensorflow-deps-TF-$VERSION-$PLATFORM.tar.gz
 ```
 
-在 `Linux` 平台上，共享库将被提取到当前目录 `./libtensorflow_cc.so.2.12.0` 和 `./libtensorflow_framework.so.2.12.0`，而在 `MacOS` 平台上，共享库将提取到 `./libtensorflow_cc.2.12.0.dylib` 和 `./libtensorflow_framework.2.12.0.dylib`。你可以手动将库移动到安装路径：
+在 `Linux` 平台上，共享库将被提取到当前目录 `./libtensorflow_cc.so.2` 和 `./libtensorflow_framework.so.2`，而在 `MacOS` 平台上，共享库将提取到 `./libtensorflow_cc.2.dylib` 和 `./libtensorflow_framework.2.dylib`。你可以手动将库移动到安装路径：
 
 ```bash
 # If you installed wasmedge locally as above
-mv libtensorflow_cc.so.2.12.0 ~/.wasmedge/lib
-mv libtensorflow_framework.so.2.12.0 ~/.wasmedge/lib
-ln -s libtensorflow_cc.so.2.12.0 ~/.wasmedge/lib/libtensorflow_cc.so.2
+mv libtensorflow_cc.so.2 ~/.wasmedge/lib
+mv libtensorflow_framework.so.2 ~/.wasmedge/lib
 ln -s libtensorflow_cc.so.2 ~/.wasmedge/lib/libtensorflow_cc.so
-ln -s libtensorflow_framework.so.2.12.0 ~/.wasmedge/lib/libtensorflow_framework.so.2
 ln -s libtensorflow_framework.so.2 ~/.wasmedge/lib/libtensorflow_framework.so
 
 # Or, if you installed wasmedge for all users in /usr/local/
-mv libtensorflow_cc.so.2.12.0 /usr/local/lib
-mv libtensorflow_framework.so.2.12.0 /usr/local/lib
-ln -s libtensorflow_cc.so.2.12.0 /usr/local/lib/libtensorflow_cc.so.2
+mv libtensorflow_cc.so.2 /usr/local/lib
+mv libtensorflow_framework.so.2 /usr/local/lib
 ln -s libtensorflow_cc.so.2 /usr/local/lib/libtensorflow_cc.so
-ln -s libtensorflow_framework.so.2.12.0 /usr/local/lib/libtensorflow_framework.so.2
 ln -s libtensorflow_framework.so.2 /usr/local/lib/libtensorflow_framework.so
 
 # Or on MacOS platforms
-mv libtensorflow_cc.2.12.0.dylib ~/.wasmedge/lib
-mv libtensorflow_framework.2.12.0.dylib ~/.wasmedge/lib
-ln -s libtensorflow_cc.2.12.0.dylib ~/.wasmedge/lib/libtensorflow_cc.2.dylib
+mv libtensorflow_cc.2.dylib ~/.wasmedge/lib
+mv libtensorflow_framework.2.dylib ~/.wasmedge/lib
 ln -s libtensorflow_cc.2.dylib ~/.wasmedge/lib/libtensorflow_cc.dylib
-ln -s libtensorflow_framework.2.12.0.dylib ~/.wasmedge/lib/libtensorflow_framework.2.dylib
 ln -s libtensorflow_framework.2.dylib ~/.wasmedge/lib/libtensorflow_framework.dylib
 ```
 
@@ -366,10 +324,11 @@ ln -s libtensorflow_framework.2.dylib ~/.wasmedge/lib/libtensorflow_framework.dy
 如果未使用安装程序安装 `WasmEdge-TensorflowLite` 插件，你可以使用以下命令下载共享库：
 
 ```bash
-VERSION=TF-2.12.0-CC
-# For the WasmEdge versions before 0.13.0, please use the `TF-2.6.0-CC` version.
-PLATFORM=manylinux2014_x86_64
-# For the Linux aarch64 platforms, please use the `manylinux2014_aarch64`.
+VERSION=TF-2.21.0-CC
+PLATFORM=manylinux_2_28_x86_64
+# For the Linux aarch64 platforms, please use the `manylinux_2_28_aarch64`.
+# For the WasmEdge versions before 0.18.0, please use the `TF-2.12.0-CC` version
+# with the `manylinux2014_x86_64` or `manylinux2014_aarch64` platform.
 # For the MacOS x86_64 platforms, please use the `darwin_x86_64`.
 # For the MacOS arm64 platforms, please use the `darwin_arm64`.
 curl -s -L -O --remote-name-all https://github.com/second-state/WasmEdge-tensorflow-deps/releases/download/$VERSION/WasmEdge-tensorflow-deps-TFLite-$VERSION-$PLATFORM.tar.gz

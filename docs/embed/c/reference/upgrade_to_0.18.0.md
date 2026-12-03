@@ -19,6 +19,8 @@ Due to the WasmEdge C API breaking changes, this document shows the guideline fo
 
    These APIs fail with the `WasmEdge_ErrCode_WrongVMWorkflow` error after the module instance is first used in execution, and do **NOT** take the ownership of the added instance on failure.
 
+   For existing Linux binaries linked against the 0.17.x versions of these functions, use the [0.18.1 patch release](https://github.com/WasmEdge/WasmEdge/releases/tag/0.18.1), which restores their ELF symbol versions.
+
 2. Deprecated the `WasmEdge_VMForceDeleteRegisteredModule()` API.
 
    WasmEdge now tracks the dependencies between the registered modules. The new `WasmEdge_VMDeleteRegisteredModule()` API unregisters a module from the VM, and the module is destroyed only when no other module depends on it.
@@ -42,7 +44,7 @@ Due to the WasmEdge C API breaking changes, this document shows the guideline fo
 
 ## Add instances into module instances
 
-Before the version `0.17.2`, the `WasmEdge_ModuleInstanceAdd*` APIs returned `void`, and the module instance always took the ownership of the added instance.
+Through version `0.17.2`, the `WasmEdge_ModuleInstanceAdd*` APIs returned `void`, and the module instance always took the ownership of the added instance.
 
 ```c
 WasmEdge_String ModName = WasmEdge_StringCreateByCString("module");
@@ -58,7 +60,7 @@ WasmEdge_StringDelete(FuncName);
 WasmEdge_ModuleInstanceDelete(HostMod);
 ```
 
-After `0.18.0`, these APIs return `WasmEdge_Result`. Developers should add all the instances before the module instance is first used in execution, and should destroy the instance by themselves if the API fails.
+Starting with `0.18.0`, these APIs return `WasmEdge_Result`. Developers should add all the instances before the module instance is first used in execution, and should destroy the instance by themselves if the API fails.
 
 ```c
 WasmEdge_String ModName = WasmEdge_StringCreateByCString("module");
@@ -81,7 +83,7 @@ WasmEdge_ModuleInstanceDelete(HostMod);
 
 ## Delete the registered modules in VM
 
-Before the version `0.17.2`, developers could only forcibly delete a registered module from the VM context, and should guarantee the module dependencies by themselves.
+Through version `0.17.2`, developers could only forcibly delete a registered module from the VM context, and should guarantee the module dependencies by themselves.
 
 ```c
 WasmEdge_VMContext *VMCxt = WasmEdge_VMCreate(NULL, NULL);

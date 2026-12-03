@@ -883,8 +883,9 @@ WasmEdge provides the following built-in host modules and plug-in pre-registrati
    - `wasi_ephemeral_crypto_signatures` (for the `WASI-Crypto`)
    - `wasi_ephemeral_crypto_symmetric` (for the `WASI-Crypto`)
    - `wasi_ephemeral_nn`
-   - `wasi_snapshot_preview1`
-   - `wasmedge_httpsreq`
+   - `wasmedge_image`
+   - `wasmedge_tensorflow`
+   - `wasmedge_tensorflowlite`
    - `wasmedge_process`
    - `wasi:logging/logging` (for the `WASI-Logging`)
 
@@ -2367,14 +2368,14 @@ for _, name := range modules {
   fmt.Println("Available module: ", name)
 }
 // Will print here for the WASI-Crypto plug-in here:
-//   wasi_ephemeral_crypto_asymmetric_common
-//   wasi_ephemeral_crypto_common
-//   wasi_ephemeral_crypto_kx
-//   wasi_ephemeral_crypto_signatures
-//   wasi_ephemeral_crypto_symmetric
+//   wasi_crypto_asymmetric_common
+//   wasi_crypto_common
+//   wasi_crypto_kx
+//   wasi_crypto_signatures
+//   wasi_crypto_symmetric
 
 // Create a module instance from the plug-in by the module name.
-modinst := plugincrypto.CreateModule("wasi_ephemeral_crypto_common")
+modinst := plugincrypto.CreateModule("wasi_crypto_common")
 
 modinst.Release()
 ```

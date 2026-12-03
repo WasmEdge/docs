@@ -17,7 +17,7 @@ Through its support for networking socket and related APIs, WasmEdge can run Rus
 
 Furthermore, the networking socket APIs also allow us to support the node.js API, including both the `server` and `fetch()`, in WasmEdge's JavaScript runtime.
 
-Through its support for WASI-NN APIs, WasmEdge can support Rust and JavaScript applications for AI inference. Models from popular AI frameworks such as Tensorflow, PyTorch and OpenVINO [are all supported](https://github.com/second-state/WasmEdge-WASINN-examples).
+Through its support for WASI-NN APIs, WasmEdge can support Rust and JavaScript applications for AI inference. Models from popular AI frameworks such as TensorFlow Lite, PyTorch and OpenVINO [are all supported](https://github.com/second-state/WasmEdge-WASINN-examples).
 
 ## Available extensions
 

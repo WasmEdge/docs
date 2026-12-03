@@ -15,18 +15,13 @@ The [wasmedge-bindgen](https://github.com/second-state/wasmedge-bindgen) project
 
 We need to install [Rust and add `wasm32-wasip1` target for Rust](../../develop/rust/setup.md)
 
-We also need to install `wasmedge-bindgen`.
-
-```bash
-# Install the WasmEdge-bindgen tool, which help us handle complex data passing
-$ go get github.com/second-state/wasmedge-bindgen@v0.4.1
-```
+The example includes its bindgen dependencies in the Rust and Go module manifests.
 
 ## Rust function
 
-The complete source code for the demo in this chapter is [available here](https://github.com/second-state/WasmEdge-go-examples/tree/master/wasmedge-bindgen/go_BindgenFuncs).
+The complete source code for the demo in this chapter is [available here](https://github.com/second-state/WasmEdge-go-examples/tree/master/go_BindgenFuncs).
 
-In the [Rust project](https://github.com/second-state/WasmEdge-go-examples/tree/master/wasmedge-bindgen/go_BindgenFuncs/rust_bindgen_funcs), all you need is to annotate [your functions](https://github.com/second-state/WasmEdge-go-examples/blob/master/wasmedge-bindgen/go_BindgenFuncs/rust_bindgen_funcs/src/lib.rs) with a `[wasmedge_bindgen]` macro.
+In the [Rust project](https://github.com/second-state/WasmEdge-go-examples/tree/master/go_BindgenFuncs/rust_bindgen_funcs), all you need is to annotate [your functions](https://github.com/second-state/WasmEdge-go-examples/blob/master/go_BindgenFuncs/rust_bindgen_funcs/src/lib.rs) with a `[wasmedge_bindgen]` macro.
 
 Those annotated functions will be automatically instrumented by the Rust compiler and turned into WebAssembly functions that can be called from the bindgen related functions of WasmEdge GO SDK.
 

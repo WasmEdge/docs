@@ -20,7 +20,7 @@ USAGE
 
 The options of the `wasmedge validate` command are as follows.
 
-1. `-h|--help`: Show the help messages. Will ignore the other arguments below.
+1. `-h|--help`: Show command help and exit. Unknown options still cause an error.
 2. _(Optional)_ `--log-level`: Set logging level. Valid values: `off`, `trace`, `debug`, `info`, `warning`, `error`, `fatal`. Default is `info`.
 3. _(Optional)_ `--forbidden-plugin`: List of plugins to ignore.
 4. _(Optional)_ WebAssembly proposals:
@@ -58,10 +58,11 @@ The options of the `wasmedge validate` command are as follows.
    - Use `--disable-exception-handling` to disable the [Exception Handling](https://github.com/WebAssembly/exception-handling) proposal (Default `ON`).
    - Use `--disable-memory64` to disable the [Memory64](https://github.com/WebAssembly/memory64) proposal (Default `ON`).
    - Use `--enable-threads` to enable the [Threads](https://github.com/webassembly/threads) proposal (Default `OFF`).
-   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](https://github.com/WebAssembly/wide-arithmetic) proposal (Default `OFF`).
-   - Use `--enable-component` to enable the [Component Model](https://github.com/WebAssembly/component-model) proposal (Default `OFF`, loader phase only).
+   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](../wasmedge/extensions/wide-arithmetic.md) proposal in upstream development builds. WasmEdge 0.18.1 does not recognize this option.
+   - Use `--enable-component` to enable experimental [Component Model](https://github.com/WebAssembly/component-model) support (default `OFF`).
    - Use `--enable-all` to enable ALL proposals above.
 5. Input WASM file (`/path/to/wasm/file`).
+   - In upstream development builds with the [experimental WAT loader](https://github.com/WasmEdge/WasmEdge/commit/c90782a9a297ea37e069aaf545569b67a6e4f940) enabled at build time (`WASMEDGE_BUILD_WAT=ON`), pass `--enable-wat` to read a core module in text format. WasmEdge 0.18.1 requires a binary input.
 
 ## Example
 
@@ -90,6 +91,7 @@ We created the hand-written [bad_validate.wat](https://github.com/WasmEdge/WasmE
 You can run:
 
 ```bash
+wat2wasm --no-check bad_validate.wat -o bad_validate.wasm
 wasmedge validate bad_validate.wasm
 ```
 
@@ -98,7 +100,7 @@ The output will be:
 ```bash
 [2026-03-24 02:08:49.475] [error] validation failed: type mismatch, Code: 0x202
 [2026-03-24 02:08:49.475] [error]     Mismatched value type. Expected: i32 , Got: i64
-[2026-03-24 02:08:49.475] [error]     In instruction: end (0x08) , Bytecode offset: 0x00000026
+[2026-03-24 02:08:49.475] [error]     In instruction: end (0x08) , Bytecode offset: 0x00000023
 [2026-03-24 02:08:49.475] [error]     At AST node: expression
 [2026-03-24 02:08:49.475] [error]     At AST node: code segment
 [2026-03-24 02:08:49.475] [error]     At AST node: code section

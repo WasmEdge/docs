@@ -22,7 +22,7 @@ The `wasmedge compile` command can compile WebAssembly into native machine code 
 
 The options of the `wasmedge compile` command are as follows.
 
-1. `-h|--help`: Show the help messages. Will ignore the other arguments below.
+1. `-h|--help`: Show command help and exit. Unknown options still cause an error.
 2. _(Optional)_ `--dump`: Dump the LLVM IR to `wasm.ll` and `wasm-opt.ll`.
 3. _(Optional)_ `--interruptible`: Generate the binary which supports interruptible execution.
    - By default, the AOT-compiled WASM not supports [interruptions in asynchronous executions](../../embed/c/reference/0.12.x#async).
@@ -68,12 +68,13 @@ The options of the `wasmedge compile` command are as follows.
    - Use `--disable-exception-handling` to disable the [Exception Handling](https://github.com/WebAssembly/exception-handling) proposal (Default `ON`).
    - Use `--disable-memory64` to disable the [Memory64](https://github.com/WebAssembly/memory64) proposal (Default `ON`).
    - Use `--enable-threads` to enable the [Threads](https://github.com/webassembly/threads) proposal (Default `OFF`).
-   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](https://github.com/WebAssembly/wide-arithmetic) proposal (Default `OFF`).
+   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](../wasmedge/extensions/wide-arithmetic.md) proposal in upstream development builds. WasmEdge 0.18.1 does not recognize this option.
    - Use `--enable-all` to enable ALL proposals above.
 7. _(Optional)_ `--optimize`: Select the LLVM optimization level.
    - Use `--optimize LEVEL` to set the optimization level. The `LEVEL` should be one of `0`, `1`, `2`, `3`, `s`, or `z`.
    - The default value will be `2`, which means `O2`.
 8. Input WASM file (`/path/to/wasm/file`).
+   - In upstream development builds with the [experimental WAT loader](https://github.com/WasmEdge/WasmEdge/commit/c90782a9a297ea37e069aaf545569b67a6e4f940) enabled at build time (`WASMEDGE_BUILD_WAT=ON`), pass `--enable-wat` to read a core module in text format. WasmEdge 0.18.1 requires a binary input.
 9. Output path (`/path/to/output/file`).
    - By default, the `wasmedge compile` command will output the [universal WASM format](#output-format-universal-wasm).
    - If the specific file extension (`.so` on Linux, `.dylib` on MacOS, and `.dll` on Windows) is assigned in the output path, the `wasmedge compile` command will output the [shared library format](#output-format-shared-library).
@@ -147,11 +148,6 @@ The AOT binary version is bumped in WasmEdge `0.18.0`. The AOT-compiled WASM fil
 By default, the `wasmedge compile` AOT compiler tool could wrap the AOT-compiled native binary into a custom section in the origin WASM file. We call this the universal WASM binary format.
 
 This AOT-compiled WASM file is compatible with any WebAssembly runtime. However, when this WASM file is executed by the WasmEdge runtime in the AOT run mode, WasmEdge will extract the native binary from the custom section and execute it in AOT mode. In the other run modes (the default is interpreter), the custom section is ignored and the WASM is executed as a normal WASM file.
-
-<!-- prettier-ignore -->
-:::note
-On MacOS platforms, the universal WASM format will `bus error` in execution. By default, the `wasmedge compile` tool optimizes the WASM in the `O2` level. We are trying to fix this issue. For working around, please use the shared library output format instead.
-:::
 
 ```bash
 wasmedge compile app.wasm app_aot.wasm

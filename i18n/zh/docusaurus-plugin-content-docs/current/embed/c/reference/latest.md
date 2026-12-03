@@ -2,15 +2,15 @@
 sidebar_position: 1
 ---
 
-# C API 0.16.1 Documentation
+# C API 0.18.1 Documentation
 
-[WasmEdge C API](https://github.com/WasmEdge/WasmEdge/blob/master/include/api/wasmedge/wasmedge.h) denotes an interface to access the WasmEdge runtime at version `{{ wasmedge_version }}`. The following are the guides to working with the C APIs of WasmEdge.
+Use the [WasmEdge C API](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/include/api/wasmedge/wasmedge.h) to load WebAssembly modules, call exported functions, and register host functions in a C application.
 
 ## WasmEdge Installation
 
 ### Download And Install
 
-The easiest way to install WasmEdge is to run the following command. Your system should have `git` and `wget` as prerequisites.
+Run the installer with Bash, Python, `which`, `git`, and `curl` available on your system.
 
 ```bash
 curl -sSf https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/utils/install.sh | bash -s -- -v {{ wasmedge_version }}
@@ -59,7 +59,8 @@ The releases before 0.11.0 are all unversioned. Please make sure the library ver
 | 0.11.2 | libwasmedge.so | libwasmedge.so.0 | libwasmedge.so.0.0.1 |
 | 0.12.0 to 0.12.1 | libwasmedge.so | libwasmedge.so.0 | libwasmedge.so.0.0.2 |
 | 0.13.0 to 0.13.5 | libwasmedge.so | libwasmedge.so.0 | libwasmedge.so.0.0.3 |
-| Since 0.14.0 | libwasmedge.so | libwasmedge.so.0 | libwasmedge.so.0.1.0 |
+| 0.14.0 to 0.16.3 | libwasmedge.so | libwasmedge.so.0 | libwasmedge.so.0.1.0 |
+| Since 0.17.0 | libwasmedge.so | libwasmedge.so.0 | libwasmedge.so.0.1.1 |
 
 ## WasmEdge Basics
 
@@ -374,25 +375,50 @@ The details of other contexts will be introduced later.
 
 The WASM data structures are used for creating instances or can be queried from instance contexts. The details of instances creation will be introduced in the [Instances](#instances).
 
-1. Limit
+1. Limit context
 
-   The `WasmEdge_Limit` struct is defined in the header:
+   The `WasmEdge_LimitContext` is used to describe the minimum and maximum value, the shareable, and the 64-bit address type (for the Memory64 proposal) of a limit.
+
+   Developers can create the `WasmEdge_LimitContext` by either of the following APIs:
 
    ```c
-   /// Struct of WASM limit.
-   typedef struct WasmEdge_Limit {
-     /// Boolean to describe has max value or not.
-     bool HasMax;
-     /// Boolean to describe is shared memory or not.
-     bool Shared;
-     /// Minimum value.
-     uint32_t Min;
-     /// Maximum value. Will be ignored if the `HasMax` is false.
-     uint32_t Max;
-   } WasmEdge_Limit;
+   /// Create a limit context without the maximum value.
+   WasmEdge_LimitContext *WasmEdge_LimitCreate(const uint64_t Min,
+                                               const bool Is64Bit);
+
+   /// Create a limit context with the maximum value.
+   WasmEdge_LimitContext *WasmEdge_LimitCreateWithMax(
+       const uint64_t Min, const uint64_t Max,
+       const bool Is64Bit, const bool IsShared);
    ```
 
-   Developers can initialize the struct by assigning it's value, and the `Max` value is needed to be larger or equal to the `Min` value. The API `WasmEdge_LimitIsEqual()` is provided to compare with 2 `WasmEdge_Limit` structs.
+   The minimum and maximum values are passed as `uint64_t`. The `Is64Bit` parameter is to determine the limit context is the 64-bit address type for the Memory64 proposal. For the table type using, the `IsShared` parameter should be `false`.
+
+   After creation, developers can use the following APIs to access the information of the limit context:
+
+   ```c
+   /// Get the minimum value of the limit context.
+   uint64_t WasmEdge_LimitGetMin(const WasmEdge_LimitContext *Cxt);
+   /// Get the maximum value of the limit context.
+   uint64_t WasmEdge_LimitGetMax(const WasmEdge_LimitContext *Cxt);
+   /// Get the has-maximum option of the limit context.
+   bool WasmEdge_LimitHasMax(const WasmEdge_LimitContext *Cxt);
+   /// Get the shareable option of the limit context.
+   bool WasmEdge_LimitIsShared(const WasmEdge_LimitContext *Cxt);
+   /// Get the 64-bit address type option of the limit context.
+   bool WasmEdge_LimitIs64Bit(const WasmEdge_LimitContext *Cxt);
+   /// Compare 2 limit contexts.
+   bool WasmEdge_LimitIsEqual(const WasmEdge_LimitContext *Lim1,
+                              const WasmEdge_LimitContext *Lim2);
+   ```
+
+   Developers should destroy the `WasmEdge_LimitContext` by calling the `WasmEdge_LimitDelete()` API after using it. Note that the `WasmEdge_LimitContext` returned from the `WasmEdge_TableTypeGetLimit()` or `WasmEdge_MemoryTypeGetLimit()` is owned by the corresponding type context, and developers should __NOT__ delete it.
+
+   ```c
+   WasmEdge_LimitContext *LimCxt = WasmEdge_LimitCreateWithMax(10, 20, false, false);
+   /* ... */
+   WasmEdge_LimitDelete(LimCxt);
+   ```
 
 2. Function type context
 
@@ -428,10 +454,12 @@ The WASM data structures are used for creating instances or can be queried from 
    The `Table Type` context is used for `Table` instance creation or getting information from `Table` instances.
 
    ```c
-   WasmEdge_Limit TabLim = {
-       .HasMax = true, .Shared = false, .Min = 10, .Max = 20};
+   /* Create a limit context with min=10, max=20, 32-bit address, non-shared. */
+   WasmEdge_LimitContext *TabLim = WasmEdge_LimitCreateWithMax(10, 20, false, false);
    WasmEdge_TableTypeContext *TabTypeCxt =
        WasmEdge_TableTypeCreate(WasmEdge_ValTypeGenExternRef(), TabLim);
+   /* The limit context is copied. Delete the local copy after the type creation. */
+   WasmEdge_LimitDelete(TabLim);
 
    WasmEdge_ValType GotRefType = WasmEdge_TableTypeGetRefType(TabTypeCxt);
    bool IsTypeExternRef = WasmEdge_ValTypeIsExternRef(GotRefType);
@@ -440,8 +468,12 @@ The WASM data structures are used for creating instances or can be queried from 
    /* `IsTypeRef` will be `TRUE`. */
    bool IsTypeNullableRef = WasmEdge_ValTypeIsRefNull(GotRefType);
    /* `IsTypeNullableRef` will be `TRUE`. */
-   WasmEdge_Limit GotTabLim = WasmEdge_TableTypeGetLimit(TabTypeCxt);
-   /* `GotTabLim` will be the same value as `TabLim`. */
+   const WasmEdge_LimitContext *GotTabLim = WasmEdge_TableTypeGetLimit(TabTypeCxt);
+   /*
+    * `GotTabLim` is owned by `TabTypeCxt` and should __NOT__ be deleted by
+    * developers. The minimum, maximum, and other options can be queried via
+    * the `WasmEdge_LimitGet*()` APIs.
+    */
 
    WasmEdge_TableTypeDelete(TabTypeCxt);
    ```
@@ -451,15 +483,18 @@ The WASM data structures are used for creating instances or can be queried from 
    The `Memory Type` context is used for `Memory` instance creation or getting information from `Memory` instances.
 
    ```c
-   WasmEdge_Limit MemLim = {
-       .HasMax = true, .Shared = false, .Min = 10, .Max = 20};
+   /* Create a limit context with min=10, max=20, 32-bit address, non-shared. */
+   WasmEdge_LimitContext *MemLim = WasmEdge_LimitCreateWithMax(10, 20, false, false);
    WasmEdge_MemoryTypeContext *MemTypeCxt = WasmEdge_MemoryTypeCreate(MemLim);
+   WasmEdge_LimitDelete(MemLim);
 
-   WasmEdge_Limit GotMemLim = WasmEdge_MemoryTypeGetLimit(MemTypeCxt);
-   /* `GotMemLim` will be the same value as `MemLim`. */
+   const WasmEdge_LimitContext *GotMemLim = WasmEdge_MemoryTypeGetLimit(MemTypeCxt);
+   /* `GotMemLim` is owned by `MemTypeCxt` and should __NOT__ be deleted. */
 
-   WasmEdge_MemoryTypeDelete(MemTypeCxt)
+   WasmEdge_MemoryTypeDelete(MemTypeCxt);
    ```
+
+   Developers can pass `true` as the `Is64Bit` parameter of `WasmEdge_LimitCreate()` or `WasmEdge_LimitCreateWithMax()` to create a 64-bit memory type, which is used by the [Memory64 proposal](https://github.com/WebAssembly/memory64).
 
 5. Global type context
 
@@ -739,7 +774,7 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
      WasmEdge_Proposal_RelaxSIMD,
      WasmEdge_Proposal_Annotations,       // NOT IMPLEMENTED
      WasmEdge_Proposal_ExceptionHandling,
-     WasmEdge_Proposal_Memory64,          // NOT IMPLEMENTED
+     WasmEdge_Proposal_Memory64,
      WasmEdge_Proposal_Threads,
      WasmEdge_Proposal_Component,
    };
@@ -766,12 +801,13 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
     *    * GC
     *    * Multiple memories
     *    * Relaxed SIMD
-    *    * Exception handling (interpreter only)
+    *    * Memory64
+    *    * Exception handling
     *
     * For the current WasmEdge version, the following proposals are supported
     * (turned off by default) additionally:
     * * Threads
-    * * Component model (loader phase only)
+    * * Component model (loader and validator phase only)
     */
    WasmEdge_ConfigureContext *ConfCxt = WasmEdge_ConfigureCreate();
    WasmEdge_ConfigureAddProposal(ConfCxt, WasmEdge_Proposal_Threads);
@@ -827,21 +863,59 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
    WasmEdge_ConfigureDelete(ConfCxt);
    ```
 
-5. Forcibly interpreter mode
+5. Maximum stack size
 
-   If developers want to execute the WASM file or the AOT compiled WASM in interpreter mode forcibly, they can turn on the configuration.
+   Developers can limit the call stack size of one execution by this configuration. When the call stack exceeds the limit (such as in unbounded recursion), the execution traps with the `WasmEdge_ErrCode_CallStackExhausted` error instead of crashing. This configuration is only effective in the `Executor` and `VM` contexts.
 
    ```c
    WasmEdge_ConfigureContext *ConfCxt = WasmEdge_ConfigureCreate();
-   bool IsForceInterp = WasmEdge_ConfigureIsForceInterpreter(ConfCxt);
-   /* By default, The `IsForceInterp` will be `FALSE`. */
-   WasmEdge_ConfigureSetForceInterpreter(ConfCxt, TRUE);
-   IsForceInterp = WasmEdge_ConfigureIsForceInterpreter(ConfCxt);
-   /* The `IsForceInterp` will be `TRUE`. */
+   uint64_t StackSize = WasmEdge_ConfigureGetMaxStackSize(ConfCxt);
+   /*
+    * By default, the `StackSize` is 0, which selects the engine default: 8 MiB
+    * in the interpreter mode, and 512 KiB in the AOT and JIT modes.
+    */
+   WasmEdge_ConfigureSetMaxStackSize(ConfCxt, 1024 * 1024);
+   /* Limit the call stack size of one execution to 1 MiB. */
+   StackSize = WasmEdge_ConfigureGetMaxStackSize(ConfCxt);
+   /* The `StackSize` will be 1048576. */
    WasmEdge_ConfigureDelete(ConfCxt);
    ```
 
-6. AOT compiler options
+   Setting the value to `UINT64_MAX` removes the limit.
+
+6. Run mode
+
+   WasmEdge supports the following run modes for the WASM execution engine: interpreter, JIT, AOT, or lazy JIT. Developers can use the `WasmEdge_ConfigureSetRunMode()` API to select the engine:
+
+   ```c
+   enum WasmEdge_RunMode {
+     WasmEdge_RunMode_Interpreter = 0, // Default, interpreter mode.
+     WasmEdge_RunMode_JIT,             // JIT mode.
+     WasmEdge_RunMode_AOT,             // AOT mode.
+     WasmEdge_RunMode_LazyJIT,         // Lazy JIT mode.
+   };
+   ```
+
+   The JIT mode compiles the whole WASM module when loading, and the lazy JIT mode compiles each function on its first call.
+
+   Only `WasmEdge_RunMode_AOT` loads AOT custom sections from universal WASM, or `dlopen` shared-library WASM artifacts. In the other modes, the AOT custom sections in universal WASM are ignored, and shared-library inputs are rejected with the `WasmEdge_ErrCode_MalformedMagic` error.
+
+   ```c
+   WasmEdge_ConfigureContext *ConfCxt = WasmEdge_ConfigureCreate();
+   enum WasmEdge_RunMode Mode = WasmEdge_ConfigureGetRunMode(ConfCxt);
+   /* By default, `Mode` will be `WasmEdge_RunMode_Interpreter`. */
+   WasmEdge_ConfigureSetRunMode(ConfCxt, WasmEdge_RunMode_AOT);
+   Mode = WasmEdge_ConfigureGetRunMode(ConfCxt);
+   /* `Mode` will be `WasmEdge_RunMode_AOT`. */
+   WasmEdge_ConfigureDelete(ConfCxt);
+   ```
+
+   <!-- prettier-ignore -->
+   :::note
+   The `WasmEdge_ConfigureSetForceInterpreter()` and `WasmEdge_ConfigureIsForceInterpreter()` APIs are deprecated since the `0.17.0` release. Developers should use the `WasmEdge_ConfigureSetRunMode()` and `WasmEdge_ConfigureGetRunMode()` APIs instead.
+   :::
+
+7. AOT compiler options
 
    The AOT compiler options configure the behavior about optimization level, output format, dump IR, and generic binary.
 
@@ -892,7 +966,7 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
    WasmEdge_ConfigureDelete(ConfCxt);
    ```
 
-7. Statistics options
+8. Statistics options
 
    The statistics options configure the behavior about instruction counting, cost measuring, and time measuring in both runtime and AOT compiler. These configurations are effective in `Compiler`, `VM`, and `Executor` contexts.
 
@@ -975,39 +1049,41 @@ In this partition, we will introduce the functions of `WasmEdge_VMContext` objec
 
 ### WASM Execution Example With VM Context
 
-The following shows the example of running the WASM for getting the Fibonacci. This example uses the [fibonacci.wat](https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/examples/wasm/fibonacci.wat).
-
-<!-- prettier-ignore -->
-:::note
-`fibonacci.wat` file is provided in text format. Users should convert it into corresponding WASM binary format by using [WABT tool](https://github.com/WebAssembly/wabt).
-:::
+The following examples call `fib` in the [upstream Fibonacci module](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/examples/wasm/fibonacci.wat).
 
 ```wasm
 (module
-  (export "fib" (func $fib))
-  (func $fib (param $n i32) (result i32)
-    (if
-      (i32.lt_s (get_local $n)(i32.const 2))
-      (return (i32.const 1))
-    )
-    (return
-      (i32.add
-        (call $fib (i32.sub (get_local $n)(i32.const 2)))
-        (call $fib (i32.sub (get_local $n)(i32.const 1)))
-      )
-    )
+  (func $fib (export "fib") (param $n i32) (result i32)
+    local.get $n
+    i32.const 2
+    i32.lt_s
+    if
+      i32.const 1
+      return
+    end
+    local.get $n
+    i32.const 2
+    i32.sub
+    call $fib
+    local.get $n
+    i32.const 1
+    i32.sub
+    call $fib
+    i32.add
+    return
   )
 )
 ```
 
+Save the module as `fibonacci.wat` and compile it with [WABT](https://github.com/WebAssembly/wabt):
+
+```bash
+wat2wasm fibonacci.wat -o fibonacci.wasm
+```
+
 1. Run WASM functions rapidly
 
-   Assume that the WASM file [`fibonacci.wasm`](https://raw.githubusercontent.com/WasmEdge/WasmEdge/master/examples/wasm/fibonacci.wat) is copied into the current directory, and the C file `test.c` is as following:
-
-   <!-- prettier-ignore -->
-   :::note
-   `fibonacci.wat` file is provided in text format. Users should convert it into corresponding WASM binary format by using [WABT tool](https://github.com/WebAssembly/wabt).
-   :::
+   Save the following program as `test.c` in the same directory as `fibonacci.wasm`:
 
    ```c
    #include <stdio.h>
@@ -1242,10 +1318,12 @@ WasmEdge provides the following built-in host modules and plug-in pre-registrati
    - `wasi_ephemeral_crypto_kx` (for the `WASI-Crypto`)
    - `wasi_ephemeral_crypto_signatures` (for the `WASI-Crypto`)
    - `wasi_ephemeral_crypto_symmetric` (for the `WASI-Crypto`)
-   - `wasi_ephemeral_nn`
-   - `wasi_snapshot_preview1`
-   - `wasmedge_httpsreq`
-   - `wasmedge_process`
+   - `wasi_ephemeral_nn` (for the `WASI-NN`)
+   - `wasi:logging/logging` (for the `WASI-Logging`)
+   - `wasmedge_image`
+   - `wasmedge_stablediffusion`
+   - `wasmedge_tensorflow`
+   - `wasmedge_tensorflowlite`
 
    When the WASM want to invoke these host functions but the corresponding plug-in not installed, WasmEdge will print the error message and return an error.
 
@@ -1307,6 +1385,23 @@ WasmEdge_ModuleInstanceDelete(WasiModule);
  * The created module instances should be deleted by the developers when the VM
  * deallocation.
  */
+```
+
+Developers can use the `WasmEdge_VMRegisterModuleFromImportWithAlias()` API to register a module instance under a given alias name instead of its own module name. This is useful when the same module instance should be accessible under a different import namespace, for example, in the threads proposal.
+
+```c
+WasmEdge_VMContext *VMCxt = WasmEdge_VMCreate(NULL, NULL);
+WasmEdge_ModuleInstanceContext *HostModule =
+    WasmEdge_ModuleInstanceCreate(/* ... ignored ... */);
+WasmEdge_String AliasName = WasmEdge_StringCreateByCString("alias_name");
+/* Register the module instance under the alias name. */
+WasmEdge_Result Res =
+    WasmEdge_VMRegisterModuleFromImportWithAlias(VMCxt, AliasName, HostModule);
+/* The result status should be checked. */
+
+WasmEdge_StringDelete(AliasName);
+WasmEdge_VMDelete(VMCxt);
+WasmEdge_ModuleInstanceDelete(HostModule);
 ```
 
 ### WASM Registrations And Executions
@@ -1411,13 +1506,13 @@ In WebAssembly, the instances in WASM modules can be exported and can be importe
    Get the result: 10946
    ```
 
-3. Forcibly delete the registered WASM modules
+3. Delete the registered WASM modules
 
-   For instantiated and registered modules in VM context, developers can use the `WasmEdge_VMForceDeleteRegisteredModule()` API to forcibly delete and unregister the module instance by name.
+   For instantiated and registered modules in VM context, developers can use the `WasmEdge_VMDeleteRegisteredModule()` API to unregister the module instance by name. The module instance will be safely destroyed only when there are no remaining dependencies from other modules.
 
    <!-- prettier-ignore -->
    :::note
-   This API doesn't check the module instance dependencies for exporting and importing. Developers should guarantee the module dependencies by theirselves when using this API. The safer API will be provided in the future.
+   The `WasmEdge_VMForceDeleteRegisteredModule()` API is deprecated since the `0.18.0` release. Developers should use the `WasmEdge_VMDeleteRegisteredModule()` API instead.
    :::
 
    ```c
@@ -1445,8 +1540,8 @@ In WebAssembly, the instances in WASM modules can be exported and can be importe
       * function `"mod" "fib"`.
       */
 
-     /* Forcibly delete the registered module. */
-     WasmEdge_VMForceDeleteRegisteredModule(VMCxt, ModName);
+     /* Unregister and delete the registered module. */
+     WasmEdge_VMDeleteRegisteredModule(VMCxt, ModName);
 
      WasmEdge_StringDelete(ModName);
      WasmEdge_StringDelete(FuncName);
@@ -2075,6 +2170,16 @@ The `Executor` context is the executor for both WASM and compiled-WASM. This obj
      printf("WASM registration failed: %s\n", WasmEdge_ResultGetMessage(Res));
      return -1;
    }
+   /*
+    * Developers can also register the module instance under an alias module
+    * name through the `WasmEdge_ExecutorRegisterImportWithAlias()` API:
+    *
+    *   WasmEdge_String AliasName =
+    *       WasmEdge_StringCreateByCString("alias-module");
+    *   Res = WasmEdge_ExecutorRegisterImportWithAlias(
+    *       ExecCxt, StoreCxt, HostModCxt, AliasName);
+    *   WasmEdge_StringDelete(AliasName);
+    */
 
    /* ... */
 
@@ -2311,11 +2416,12 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
    In WasmEdge, developers can create the `Table` contexts and add them into an `Module` instance context for registering into a `VM` or a `Store`. The `Table` contexts supply APIs to control the data in table instances.
 
    ```c
-   WasmEdge_Limit TabLimit = {
-       .HasMax = true, .Shared = false, .Min = 10, .Max = 20};
+   /* Create a limit context with min=10, max=20, 32-bit address, non-shared. */
+   WasmEdge_LimitContext *TabLimit = WasmEdge_LimitCreateWithMax(10, 20, false, false);
    /* Create the table type with limit and the `FuncRef` element type. */
    WasmEdge_TableTypeContext *TabTypeCxt =
        WasmEdge_TableTypeCreate(WasmEdge_ValTypeGenFuncRef(), TabLimit);
+   WasmEdge_LimitDelete(TabLimit);
    /* Create the table instance with table type. */
    /* 
     * Developers can also use the `WasmEdge_TableInstanceCreateWithInit()` API to
@@ -2371,11 +2477,12 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
    In WasmEdge, developers can create the `Memory` contexts and add them into an `Module` instance context for registering into a `VM` or a `Store`. The `Memory` contexts supply APIs to control the data in memory instances.
 
    ```c
-   WasmEdge_Limit MemLimit = {
-       .HasMax = true, .Shared = false, .Min = 1, .Max = 5};
+   /* Create a limit context with min=1, max=5, 32-bit address, non-shared. */
+   WasmEdge_LimitContext *MemLimit = WasmEdge_LimitCreateWithMax(1, 5, false, false);
    /* Create the memory type with limit. The memory page size is 64KiB. */
    WasmEdge_MemoryTypeContext *MemTypeCxt =
        WasmEdge_MemoryTypeCreate(MemLimit);
+   WasmEdge_LimitDelete(MemLimit);
    /* Create the memory instance with memory type. */
    WasmEdge_MemoryInstanceContext *HostMemory =
        WasmEdge_MemoryInstanceCreate(MemTypeCxt);
@@ -2523,7 +2630,7 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
    The example of an `add` host function to add 2 `i32` values:
 
    ```c
-   WasmEdge_Result Add(void *, const WasmEdge_CallingFrameContext *,
+   WasmEdge_Result Add(void *Data, const WasmEdge_CallingFrameContext *CallFrameCxt,
                        const WasmEdge_Value *In, WasmEdge_Value *Out) {
      /*
       * Params: {i32, i32}
@@ -2562,7 +2669,7 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
     * Developers should guarantee the life cycle of the data, and it can be
     * `NULL` if the external data is not needed.
     */
-   WasmEdge_FunctionTypeDelete(HostType);
+   WasmEdge_FunctionTypeDelete(HostFType);
 
    /*
     * If the function instance is __NOT__ added into a module instance context,
@@ -2763,10 +2870,10 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
    WasmEdge_StringDelete(FuncName);
 
    /* Create and add a table instance into the import object. */
-   WasmEdge_Limit TableLimit = {
-       .HasMax = true, .Shared = false, .Min = 10, .Max = 20};
+   WasmEdge_LimitContext *TableLimit = WasmEdge_LimitCreateWithMax(10, 20, false, false);
    WasmEdge_TableTypeContext *HostTType =
        WasmEdge_TableTypeCreate(WasmEdge_ValTypeGenFuncRef(), TableLimit);
+   WasmEdge_LimitDelete(TableLimit);
    WasmEdge_TableInstanceContext *HostTable =
        WasmEdge_TableInstanceCreate(HostTType);
    WasmEdge_TableTypeDelete(HostTType);
@@ -2775,10 +2882,10 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
    WasmEdge_StringDelete(TableName);
 
    /* Create and add a memory instance into the import object. */
-   WasmEdge_Limit MemoryLimit = {
-       .HasMax = true, .Shared = false, .Min = 1, .Max = 2};
+   WasmEdge_LimitContext *MemoryLimit = WasmEdge_LimitCreateWithMax(1, 2, false, false);
    WasmEdge_MemoryTypeContext *HostMType =
        WasmEdge_MemoryTypeCreate(MemoryLimit);
+   WasmEdge_LimitDelete(MemoryLimit);
    WasmEdge_MemoryInstanceContext *HostMemory =
        WasmEdge_MemoryInstanceCreate(HostMType);
    WasmEdge_MemoryTypeDelete(HostMType);
@@ -2804,6 +2911,19 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
    WasmEdge_ModuleInstanceDelete(HostModCxt);
    ```
 
+   The `WasmEdge_ModuleInstanceAddFunction()`, `WasmEdge_ModuleInstanceAddTable()`, `WasmEdge_ModuleInstanceAddMemory()`, and `WasmEdge_ModuleInstanceAddGlobal()` APIs return the `WasmEdge_Result`. The module instance is mutable until it is first used in execution (e.g. one of its host functions is invoked). After that, the module instance is finalized, and these APIs fail with the `WasmEdge_ErrCode_WrongVMWorkflow` error.
+
+   On success, the ownership of the added instance is moved into the module instance. On failure, the ownership is __NOT__ taken, and developers should destroy the instance by themselves.
+
+   ```c
+   WasmEdge_Result Res =
+       WasmEdge_ModuleInstanceAddFunction(HostModCxt, FuncName, HostFunc);
+   if (!WasmEdge_ResultOK(Res)) {
+     /* The module instance does not take the ownership on failure. */
+     WasmEdge_FunctionInstanceDelete(HostFunc);
+   }
+   ```
+
 5. Specified module instance
 
    `WasmEdge_ModuleInstanceCreateWASI()` API can create and initialize the `WASI` module instance.
@@ -2814,7 +2934,7 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
    WasmEdge_ModuleInstanceContext *WasiModCxt =
        WasmEdge_ModuleInstanceCreateWASI(/* ... ignored */);
    WasmEdge_VMContext *VMCxt = WasmEdge_VMCreate(NULL, NULL);
-   /* Register the WASI and WasmEdge_Process into the VM context. */
+   /* Register the WASI into the VM context. */
    WasmEdge_VMRegisterModuleFromImport(VMCxt, WasiModCxt);
    /* Get the WASI exit code. */
    uint32_t ExitCode = WasmEdge_ModuleInstanceWASIGetExitCode(WasiModCxt);
@@ -3146,12 +3266,12 @@ After loading the plug-ins, developers can list the loaded plug-in names.
 
 ```c
 WasmEdge_PluginLoadWithDefaultPaths();
-printf("Number of loaded plug-ins: %d\n", WasmEdge_PluginListPluginsLength());
+printf("Number of loaded plug-ins: %u\n", WasmEdge_PluginListPluginsLength());
 
 WasmEdge_String Names[20];
 uint32_t NumPlugins = WasmEdge_PluginListPlugins(Names, 20);
-for (int I = 0; I < NumPlugins; I++) {
-  printf("plug-in %d name: %s\n", I, Names[I].Buf);
+for (uint32_t I = 0; I < NumPlugins && I < 20; I++) {
+  printf("plug-in %u name: %s\n", I, Names[I].Buf);
 }
 ```
 
@@ -3169,33 +3289,33 @@ const WasmEdge_PluginContext *PluginCxt = WasmEdge_PluginFind(NameString);
 
 #### Create the module instance from a plug-in
 
-With the plug-in context, developers can create the module instances by the module name.
+Pass a descriptor name from `WasmEdge_PluginListModule()` to `WasmEdge_PluginCreateModule()`. For example, the `wasi_crypto_common` descriptor creates the module that guests import as `wasi_ephemeral_crypto_common`.
 
 ```c
 /* Assume that the `PluginCxt` is the context to the wasi_crypto plug-in. */
 
 /* List the available host modules in the plug-in. */
-WasmEdge_String Names[20];
-uint32_t ModuleLen = WasmEdge_PluginListModule(PluginCxt, Names, 20);
-for (uint32_t I = 0; I < ModuleLen; I++) {
+WasmEdge_String ModuleNames[20];
+uint32_t ModuleLen = WasmEdge_PluginListModule(PluginCxt, ModuleNames, 20);
+for (uint32_t I = 0; I < ModuleLen && I < 20; I++) {
   /* Will print the available host module names in the plug-in. */
-  printf("%s\n", Names[I].Buf);
+  printf("%s\n", ModuleNames[I].Buf);
 }
 /*
- * Will print here for the WASI-Crypto plug-in here:
- * wasi_ephemeral_crypto_asymmetric_common
- * wasi_ephemeral_crypto_common
- * wasi_ephemeral_crypto_kx
- * wasi_ephemeral_crypto_signatures
- * wasi_ephemeral_crypto_symmetric
+ * The WASI-Crypto plug-in provides these descriptors:
+ * wasi_crypto_asymmetric_common
+ * wasi_crypto_common
+ * wasi_crypto_kx
+ * wasi_crypto_signatures
+ * wasi_crypto_symmetric
  */
 
 /* Create a module instance from the plug-in by the module name. */
-const char ModuleName[] = "wasi_ephemeral_crypto_common";
-WasmEdge_String NameString =
+const char ModuleName[] = "wasi_crypto_common";
+WasmEdge_String ModuleNameString =
     WasmEdge_StringWrap(ModuleName, strlen(ModuleName));
 WasmEdge_ModuleInstanceContext *ModCxt =
-    WasmEdge_PluginCreateModule(PluginCxt, NameString);
+    WasmEdge_PluginCreateModule(PluginCxt, ModuleNameString);
 
 WasmEdge_ModuleInstanceDelete(ModCxt);
 ```
@@ -3251,6 +3371,17 @@ $ ./a.out
 [2021-07-02 11:08:08.653] [info] optimize start
 [2021-07-02 11:08:08.670] [info] codegen start
 [2021-07-02 11:08:08.706] [info] compile done
+```
+
+To execute the compiled WASM in AOT mode, developers should set the [run mode](#configurations) to `WasmEdge_RunMode_AOT` in the configure context for creating the VM or loader context. With the default interpreter run mode, the AOT custom sections in universal WASM are ignored, and the shared library format is rejected.
+
+```c
+WasmEdge_ConfigureContext *ConfCxt = WasmEdge_ConfigureCreate();
+WasmEdge_ConfigureSetRunMode(ConfCxt, WasmEdge_RunMode_AOT);
+WasmEdge_VMContext *VMCxt = WasmEdge_VMCreate(ConfCxt, NULL);
+/* ... Run the "fibonacci-aot.wasm" with the VM context. */
+WasmEdge_VMDelete(VMCxt);
+WasmEdge_ConfigureDelete(ConfCxt);
 ```
 
 ### Compiler Options

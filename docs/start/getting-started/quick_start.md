@@ -8,7 +8,7 @@ In this guide, we will walk you through how to quickly install and run the WasmE
 
 <!-- prettier-ignore -->
 :::note
-If you have Docker Desktop 4.15 and above, you can skip this and [get started here](quick_start_docker.md). For Fedora Linux / Red Hat Linux / OpenShift / Podman users, [get started here](quick_start_redhat.md).
+If you use Docker Desktop with Wasm workloads enabled, you can skip this and [get started here](quick_start_docker.md). For Fedora Linux / Red Hat Linux / OpenShift / Podman users, [get started here](quick_start_redhat.md).
 :::
 
 We will cover the following examples:
@@ -48,10 +48,10 @@ $ wasmedge hello.wasm
 Hello WasmEdge!
 ```
 
-Use the AoT compiler `wasmedgec` and run in AOT mode to get much better performance.
+Use the AoT compiler `wasmedge compile` and run in AOT mode to get much better performance.
 
 ```bash
-$ wasmedgec hello.wasm hello_aot.wasm
+$ wasmedge compile hello.wasm hello_aot.wasm
 $ wasmedge --run-mode=aot hello_aot.wasm
 Hello WasmEdge!
 ```

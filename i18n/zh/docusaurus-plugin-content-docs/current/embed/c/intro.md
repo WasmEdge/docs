@@ -51,7 +51,7 @@ int main(int Argc, const char* Argv[]) {
 }
 ```
 
-Then you can compile and run: (the 32th fibonacci number is 3524578 in 0-based index)
+This module defines `fib(0)` and `fib(1)` as 1, so `fib(32)` returns 3524578.
 
 ```bash
 $ gcc test_wasmedge.c -lwasmedge -o test_wasmedge
@@ -94,34 +94,27 @@ Then you can compile and run (the output file is `fibonacci_aot.wasm`):
 ```bash
 $ gcc test_wasmedge_compiler.c -lwasmedge -o test_wasmedge_compiler
 $ ./test_wasmedge_compiler fibonacci.wasm fibonacci_aot.wasm
-[2021-07-02 11:08:08.651] [info] compile start
-[2021-07-02 11:08:08.653] [info] verify start
-[2021-07-02 11:08:08.653] [info] optimize start
-[2021-07-02 11:08:08.670] [info] codegen start
-[2021-07-02 11:08:08.706] [info] compile done
 ```
 
-The compiled WASM file can be used as a WASM input for the WasmEdge runner. The following is the comparison of the interpreter mode and the AOT mode:
+To run the compiled file in AOT mode, add this line before `WasmEdge_VMCreate()` in `test_wasmedge.c`:
+
+```c
+WasmEdge_ConfigureSetRunMode(ConfCxt, WasmEdge_RunMode_AOT);
+```
+
+Build a second runner and execute the AOT file:
 
 ```bash
-$ time ./test_wasmedge fibonacci.wasm
-Get result: 5702887
-
-real 0m2.715s
-user 0m2.700s
-sys 0m0.008s
-
-$ time ./test_wasmedge fibonacci_aot.wasm
-Get result: 5702887
-
-real 0m0.036s
-user 0m0.022s
-sys 0m0.011s
+$ gcc test_wasmedge.c -lwasmedge -o test_wasmedge_aot
+$ ./test_wasmedge_aot fibonacci_aot.wasm
+Get result: 3524578
 ```
 
 ## API References
 
-- [0.16.1](reference/latest.md)
+- [0.18.1](reference/latest.md)
+- [0.17.2](reference/0.17.x.md)
+- [0.16.3](reference/0.16.x.md)
 - [0.15.1](reference/0.15.x.md)
 - [0.14.1](reference/0.14.x.md)
 - [0.13.5](reference/0.13.x.md)

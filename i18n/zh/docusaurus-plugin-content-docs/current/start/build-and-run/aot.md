@@ -16,13 +16,13 @@ USAGE
 ...
 ```
 
-`wasmedge compile` 命令可将 WebAssembly 编译为本机机器码（即，AOT 编译器）。对于纯 WebAssembly，`wasmedge` 工具将以解释器模式执行 WASM。通过 `wasmedge compile` AOT 编译器编译后，`wasmedge` 工具可以以 AOT 模式执行 WASM，速度要快得多。
+`wasmedge compile` 命令可将 WebAssembly 编译为本机机器码（即，AOT 编译器）。对于纯 WebAssembly，`wasmedge` 工具将以解释器模式执行 WASM。编译后，使用 `wasmedge --run-mode=aot` 运行生成的本机代码。
 
 ## 选项
 
 `wasmedge compile` 命令的选项如下。
 
-1. `-h|--help`：显示帮助信息。将忽略下面的其他参数。
+1. `-h|--help`：显示帮助信息并退出。未知选项仍会报错。
 2. （可选）`--dump`：将 LLVM IR 转储到 `wasm.ll` 和 `wasm-opt.ll`。
 3. （可选）`--interruptible`：生成支持可中断执行的二进制文件。
    - 默认情况下，AOT 编译的 WASM 不支持[异步执行中的中断](../../embed/c/reference/0.12.x#async)。
@@ -40,15 +40,16 @@ USAGE
    - 使用 `--disable-bulk-memory` 禁用[批量内存操作](https://github.com/WebAssembly/bulk-memory-operations) 提案（默认为 `ON`）。
    - 使用 `--disable-reference-types` 禁用[引用类型](https://github.com/WebAssembly/reference-types) 提案（默认为 `ON`）。
    - 使用 `--disable-simd` 禁用[固定宽度 SIMD](https://github.com/webassembly/simd) 提案（默认为 `ON`）。
-   - 使用 `--enable-multi-memory` 启用[多内存](https://github.com/WebAssembly/multi-memory) 提案（默认为 `OFF`）。
-   - 使用 `--enable-tail-call` 启用[尾调用](https://github.com/WebAssembly/tail-call) 提案（默认为 `OFF`）。
-   - 使用 `--enable-extended-const` 启用[扩展常量表达式](https://github.com/WebAssembly/extended-const) 提案（默认为 `OFF`）。
+   - 使用 `--disable-multi-memory` 禁用[多内存](https://github.com/WebAssembly/multi-memory) 提案（默认为 `ON`）。
+   - 使用 `--disable-tail-call` 禁用[尾调用](https://github.com/WebAssembly/tail-call) 提案（默认为 `ON`）。
+   - 使用 `--disable-extended-const` 禁用[扩展常量表达式](https://github.com/WebAssembly/extended-const) 提案（默认为 `ON`）。
    - 使用 `--enable-threads` 启用[线程](https://github.com/webassembly/threads) 提案（默认为 `OFF`）。
    - 使用 `--enable-all` 启用上述所有提案。
 7. （可选）`--optimize`：选择 LLVM 优化级别。
    - 使用 `--optimize LEVEL` 来设置优化级别。`LEVEL` 应为 `0`、`1`、`2`、`3`、`s` 或 `z` 中的一个。
    - 默认值为 `2`，即 `O2`。
 8. 输入的 WASM 文件（`/path/to/wasm/file`）。
+   - 启用[实验性 WAT 加载器](https://github.com/WasmEdge/WasmEdge/commit/c90782a9a297ea37e069aaf545569b67a6e4f940)（`WASMEDGE_BUILD_WAT=ON`）的上游开发版本可通过 `--enable-wat` 读取文本格式的核心模块。WasmEdge 0.18.1 需要二进制输入。
 9. 输出路径（`/path/to/output/file`）。
    - 默认情况下，`wasmedge compile` 命令将输出[通用的 WASM 格式](#output-format-universal-wasm)。
    - 如果在输出路径中指定了特定的文件扩展名（在 Linux 上为 `.so`，在 MacOS 上为 `.dylib`，在 Windows 上为 `.dll`），`wasmedge compile` 命令将输出[共享库格式](#output-format-shared-library)。
@@ -116,12 +117,7 @@ sys     0m0.012s
 
 默认情况下，`wasmedge compile` AOT 编译器工具可以将 AOT 编译的本机二进制文件包装为原始 WASM 文件中的自定义部分。我们称其为通用 WASM 二进制格式。
 
-这个 AOT 编译的 WASM 文件与所有的 WebAssembly runtime 兼容。但是，当 WasmEdge runtime 执行此 WASM 文件时，WasmEdge 将从自定义部分提取本机二进制并以 AOT 模式执行它。
-
-<!-- prettier-ignore -->
-:::note
-在 MacOS 平台上，通用 WASM 格式在执行时会产生 `bus error`。默认情况下，`wasmedge compile` 工具会以 `O2` 级别优化 WASM。我们正在尝试解决此问题。请使用共享库输出格式以暂时解决此问题。
-:::
+这个 AOT 编译的 WASM 文件与所有的 WebAssembly runtime 兼容。使用 `--run-mode=aot` 时，WasmEdge 会从自定义部分加载本机代码。默认的解释器模式执行原始 WASM 指令。
 
 ```bash
 wasmedge compile app.wasm app_aot.wasm

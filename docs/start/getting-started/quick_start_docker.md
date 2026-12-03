@@ -21,7 +21,7 @@ In this quick start guide, we cover how to run WASM container apps using Docker 
 
 ## Prerequisite
 
-You must have Docker Desktop 4.15+ installed. Make sure you have turned on the containerd image store feature in your Docker Desktop.
+In Docker Desktop settings, enable the containerd image store and **Enable Wasm** under **Beta features**, then apply the changes to install the WasmEdge shim. Docker has deprecated this feature. See [Docker’s Wasm workload instructions](https://docs.docker.com/desktop/features/wasm/).
 
 ![Docker config](docker_config.png)
 

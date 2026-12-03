@@ -26,7 +26,7 @@ A simple host function can be defined as follows:
 #include <wasmedge/wasmedge.h>
 
 /* This function can add 2 i32 values and return the result. */
-WasmEdge_Result Add(void *, const WasmEdge_CallingFrameContext *,
+WasmEdge_Result Add(void *Data, const WasmEdge_CallingFrameContext *CallFrameCxt,
                     const WasmEdge_Value *In, WasmEdge_Value *Out) {
   /*
   * Params: {i32, i32}
@@ -63,7 +63,7 @@ WasmEdge_FunctionInstanceContext *HostFunc =
   * The third parameter is the pointer to the additional data.
   * Developers should guarantee the life cycle of the data, and it can be NULL if the external data is not needed.
   */
-WasmEdge_FunctionTypeDelete(HostType);
+WasmEdge_FunctionTypeDelete(HostFType);
 ```
 
 ### Tables, Memories, and Globals
@@ -113,27 +113,35 @@ WasmEdge_StringDelete(HostName);
 
 ### Add Instances
 
-Developers can add the `host functions`, `tables`, `memories`, and `globals` into the module instance with the export name. After adding to the module, the ownership of the instances is moved into the module. Developers should **NOT** access or destroy them.
+Developers can add the `host functions`, `tables`, `memories`, and `globals` into the module instance with the export name. Add each instance before the module is first used in execution. Since 0.18.0 the add functions return a `WasmEdge_Result`. On success the module takes ownership. On failure the caller retains ownership and must release the instance.
 
 ```c
 /* Add the host function created above with the export name "add". */
 HostName = WasmEdge_StringCreateByCString("add");
-WasmEdge_ModuleInstanceAddFunction(HostMod, HostName, HostFunc);
+if (!WasmEdge_ResultOK(WasmEdge_ModuleInstanceAddFunction(HostMod, HostName, HostFunc))) {
+  WasmEdge_FunctionInstanceDelete(HostFunc);
+}
 WasmEdge_StringDelete(HostName);
 
 /* Add the table created above with the export name "table". */
 HostName = WasmEdge_StringCreateByCString("table");
-WasmEdge_ModuleInstanceAddTable(HostMod, HostName, HostTable);
+if (!WasmEdge_ResultOK(WasmEdge_ModuleInstanceAddTable(HostMod, HostName, HostTable))) {
+  WasmEdge_TableInstanceDelete(HostTable);
+}
 WasmEdge_StringDelete(HostName);
 
 /* Add the memory created above with the export name "memory". */
 HostName = WasmEdge_StringCreateByCString("memory");
-WasmEdge_ModuleInstanceAddMemory(HostMod, HostName, HostMemory);
+if (!WasmEdge_ResultOK(WasmEdge_ModuleInstanceAddMemory(HostMod, HostName, HostMemory))) {
+  WasmEdge_MemoryInstanceDelete(HostMemory);
+}
 WasmEdge_StringDelete(HostName);
 
 /* Add the global created above with the export name "global_i32". */
 HostName = WasmEdge_StringCreateByCString("global_i32");
-WasmEdge_ModuleInstanceAddGlobal(HostMod, HostName, HostGlobal);
+if (!WasmEdge_ResultOK(WasmEdge_ModuleInstanceAddGlobal(HostMod, HostName, HostGlobal))) {
+  WasmEdge_GlobalInstanceDelete(HostGlobal);
+}
 WasmEdge_StringDelete(HostName);
 ```
 
@@ -237,7 +245,7 @@ The third parameter of the `WasmEdge_FunctionInstanceCreate()` API is for the ho
 ```c
 /* Host function body definition. */
 WasmEdge_Result PrintData(void *Data,
-                          const WasmEdge_CallingFrameContext *,
+                          const WasmEdge_CallingFrameContext *CallFrameCxt,
                           const WasmEdge_Value *In, WasmEdge_Value *Out) {
   /* Function type: {} -> {} */
   printf("Data: %lf\n", *(double *)Data);
@@ -253,7 +261,7 @@ WasmEdge_FunctionTypeContext *HostFType =
 /* Create a function context with the function type and host function body. */
 WasmEdge_FunctionInstanceContext *HostFunc =
     WasmEdge_FunctionInstanceCreate(HostFType, &PrintData, (void *)(&Number), 0);
-WasmEdge_FunctionTypeDelete(HostType);
+WasmEdge_FunctionTypeDelete(HostFType);
 ```
 
 ### Forcing Termination

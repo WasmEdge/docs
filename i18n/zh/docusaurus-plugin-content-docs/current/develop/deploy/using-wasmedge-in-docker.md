@@ -18,7 +18,7 @@ However, this approach still requires starting up a Linux container. The contain
 
 ## WasmEdge DockerSlim
 
-The `wasmedge/slim:{version}` Docker images provide a slim WasmEdge images built with [DockerSlim](https://dockersl.im) every release.
+DockerSlim images are available for older WasmEdge releases. The latest stable tags are [`slim:0.13.5`](https://hub.docker.com/r/wasmedge/slim/tags), [`slim-runtime:0.13.5`](https://hub.docker.com/r/wasmedge/slim-runtime/tags), and [`slim-tf:0.12.1`](https://hub.docker.com/r/wasmedge/slim-tf/tags).
 
 - Image `wasmedge/slim-runtime:{version}` includes only WasmEdge runtime with `wasmedge` command.
 - Image `wasmedge/slim:{version}` includes the following command line utilities:

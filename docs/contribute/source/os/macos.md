@@ -4,18 +4,7 @@ sidebar_position: 2
 
 # Build on macOS
 
-Currently, WasmEdge project on MacOS supports both Intel and M1 models. However, we only test and develop on `Catalina`, `Big Sur`, and `Monterey`.
-
-- Model:
-  - Intel (x86_64)
-  - M1, M2 (arm64)
-- Operating System
-  - Ventura
-  - Monterey
-  - Big Sur
-  - Catalina
-
-If you want to develop WasmEdge on MacOS, please follow this guide to build and test from source code.
+WasmEdge builds on Intel (`x86_64`) and Apple silicon (`arm64`). The [0.18.1 CI build matrix](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/.github/workflows/build.yml) tests both architectures on macOS 15.
 
 ## Get Source Code
 
@@ -26,14 +15,12 @@ cd WasmEdge
 
 ## Requirements and Dependencies
 
-WasmEdge will try to use the latest LLVM release to create our nightly build. If you want to build from source, you may need to install these dependencies yourself.
-
-- LLVM 18.1.8 (>= 10.0.0)
+The default build requires LLVM and the matching LLD development libraries. WasmEdge 0.18.1 supports LLVM 9 through 23. For a dynamically linked build with Homebrew, install matching LLVM and LLD formulae:
 
 ```bash
-# Tools and libraries
-brew install cmake ninja llvm@18
-export LLVM_DIR="$(brew --prefix)/opt/llvm@18/lib/cmake"
+brew install cmake ninja llvm@23 lld@23
+export LLVM_DIR="$(brew --prefix llvm@23)/lib/cmake/llvm"
+export LLD_DIR="$(brew --prefix lld@23)/lib/cmake/lld"
 export CC=clang
 export CXX=clang++
 ```
@@ -47,7 +34,7 @@ cmake -Bbuild -GNinja -DWASMEDGE_BUILD_TESTS=ON .
 cmake --build build
 ```
 
-If you don't want to link LLVM on MacOS dynamically, you can set the option `WASMEDGE_LINK_LLVM_STATIC` to `ON`.
+For a statically linked LLVM backend, follow the [WasmEdge macOS workflow](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/.github/workflows/reusable-build-on-macos.yml), which installs a matching static LLD from the WasmEdge Homebrew tap and sets `WASMEDGE_LINK_LLVM_STATIC=ON`.
 
 ## Run Tests
 

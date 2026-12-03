@@ -22,15 +22,13 @@ USAGE
 
 The options of the `wasmedge instantiate` command are as follows.
 
-1. `-h|--help`: Show the help messages. Will ignore the other arguments below.
+1. `-h|--help`: Show command help and exit. Unknown options still cause an error.
 2. _(Optional)_ `--log-level`: Set logging level. Valid values: `off`, `trace`, `debug`, `info`, `warning`, `error`, `fatal`. Default is `info`.
 3. _(Optional)_ `--forbidden-plugin`: List of plugins to ignore.
 4. _(Optional)_ `--module`: Register additional WASM modules for linking. Each module can be specified as `--module name:path`, where `name` is the module name to export and `path` is the WASM file path. This option can be repeated to register multiple modules.
-5. _(Optional)_ `--dir`: Bind directories into WASI virtual filesystem.
-   - Use `--dir guest_path:host_path` to bind the host path into the guest path in WASI virtual system.
-6. _(Optional)_ `--env`: Assign the environment variables in WASI.
-   - Use `--env ENV_NAME=VALUE` to assign the environment variable.
-7. _(Optional)_ `--memory-page-limit`: Set the limitation of pages (as size of 64 KiB) in every memory instance.
+5. `--dir` and `--env` are accepted by the parser. In WasmEdge 0.18.1, `instantiate` does not apply them to the WASI environment.
+6. _(Optional)_ `--memory-page-limit`: Set the limitation of pages (as size of 64 KiB) in every memory instance.
+7. _(Optional)_ `--table-size-limit ELEMENTS`: In upstream builds with [table limits](https://github.com/WasmEdge/WasmEdge/pull/5584), cap the number of elements in each table (default 10,000,000).
 8. _(Optional)_ WebAssembly proposals:
    - Use `--wasm-1` to set the environment as WASM 1.0 standard. This standard includes the following proposals:
       - [Import/Export of Mutable Globals](https://github.com/WebAssembly/mutable-global)
@@ -66,10 +64,11 @@ The options of the `wasmedge instantiate` command are as follows.
    - Use `--disable-exception-handling` to disable the [Exception Handling](https://github.com/WebAssembly/exception-handling) proposal (Default `ON`).
    - Use `--disable-memory64` to disable the [Memory64](https://github.com/WebAssembly/memory64) proposal (Default `ON`).
    - Use `--enable-threads` to enable the [Threads](https://github.com/webassembly/threads) proposal (Default `OFF`).
-   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](https://github.com/WebAssembly/wide-arithmetic) proposal (Default `OFF`).
-   - Use `--enable-component` to enable the [Component Model](https://github.com/WebAssembly/component-model) proposal (Default `OFF`, loader phase only).
+   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](../wasmedge/extensions/wide-arithmetic.md) proposal in upstream development builds. WasmEdge 0.18.1 does not recognize this option.
+   - Use `--enable-component` to enable experimental [Component Model](https://github.com/WebAssembly/component-model) support (default `OFF`).
    - Use `--enable-all` to enable ALL proposals above.
 9. Input WASM file (`/path/to/wasm/file`).
+   - In upstream development builds with the [experimental WAT loader](https://github.com/WasmEdge/WasmEdge/commit/c90782a9a297ea37e069aaf545569b67a6e4f940) enabled at build time (`WASMEDGE_BUILD_WAT=ON`), pass `--enable-wat` to read a core module in text format. WasmEdge 0.18.1 requires a binary input.
 
 ## Example
 

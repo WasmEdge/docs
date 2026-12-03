@@ -69,7 +69,7 @@ Before using the plug-ins, developers should [Loading Plug-ins from Paths](#load
 
 ## Plug-in Module Instance
 
-To initialize the `wasmedge_process` plug-in module instance with the parameters -
+WasmEdge removed the `wasmedge_process` plug-in in 0.18.0. With WasmEdge 0.17.2 or earlier and a compatible Rust SDK, initialize the legacy plug-in with the following method.
 
 ```rust
 pub fn init_wasmedge_process(allowed_cmds: Option<Vec<&str>>, allowed: bool)

@@ -21,7 +21,7 @@ sidebar_position: 2
 
 ## 环境
 
-你必须安装 Docker Desktop 4.15+。确保在 Docker Desktop 中启用了 containerd 镜像存储功能。
+在 Docker Desktop 设置中启用 containerd 镜像存储，在 **Beta features** 下勾选 **Enable Wasm**，然后应用更改以安装 WasmEdge shim。Docker 已弃用此功能。详见 [Docker 的 Wasm 工作负载说明](https://docs.docker.com/desktop/features/wasm/)。
 
 ![Docker config](docker_config.png)
 

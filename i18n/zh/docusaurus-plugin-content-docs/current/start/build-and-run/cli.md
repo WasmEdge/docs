@@ -8,14 +8,14 @@ sidebar_position: 1
 
 `wasmedge` 二进制文件是一个命令行界面（CLI）程序，用于运行 WebAssembly 程序。
 
-- 如果 WebAssembly 程序包含 `main()` 函数，`wasmedge` 将把它作为独立程序以命令模式执行。
+- 在命令模式下，`wasmedge` 调用导出的 `_start` 函数。该函数必须没有参数和返回值。
 - 如果 WebAssembly 程序包含一个或多个导出的公共函数，`wasmedge` 可以在反应器模式中调用单个函数。
 
-默认情况下，`wasmedge` 将以解释器模式执行 WebAssembly 程序，并在 AOT 模式下执行 AOT 编译的 `.so`、`.dylib`、`.dll` 或 `.wasm`（通用输出格式）。如果要加速 WASM 执行，我们建议首先使用 [AOT 编译器对 WebAssembly 进行编译](aot.md)。
+默认情况下，`wasmedge` 以解释器模式执行 WebAssembly 程序。要运行预编译的本机代码，请先用 [AOT 编译器](aot.md)编译，再使用 `wasmedge --run-mode=aot` 执行输出文件。
 
 <!-- prettier-ignore -->
 :::note
-原始的 `wasmedgec` 工具已更改为 `wasmedge compile`。[`wasmedge compile` CLI 工具](aot.md) 是用于将 WebAssembly 文件编译为本机代码的预先编译器。
+使用 [`wasmedge compile`](aot.md) 可将 WebAssembly 文件预编译为本机代码。启用 LLVM 的构建也提供独立的 `wasmedgec` 工具。
 :::
 
 ```bash
@@ -28,12 +28,12 @@ wasmedge version {{ wasmedge_version }}
 ```bash
 $ wasmedge -h
 USAGE
-   wasmedge [OPTIONS] [--] WASM_OR_SO [ARG ...]
+   wasmedge [SUBCOMMANDS] [OPTIONS] [--] WASM_OR_SO [ARG ...]
 
 ...
 ```
 
-`wasmedge` CLI 工具将以预先编译（AOT）模式或解释器模式执行 WASM 文件。如果文件已使用 `wasmedge compile` 编译，则 WasmEdge 将以 AOT 模式执行它，否则将以解释器模式执行。
+使用 `--run-mode=MODE` 可选择执行引擎。`MODE` 可以是 `interpreter`（默认）、`jit`、`aot` 或 `lazyjit`。只有 `aot` 模式会加载通用 WASM 文件中的本机代码或 AOT 共享库。
 
 ## 选项
 
@@ -44,7 +44,7 @@ USAGE
 3. （可选）`--reactor`：启用反应器模式。
    - 在反应器模式下，`wasmedge` 运行 WebAssembly 程序中导出的特定函数。
    - WasmEdge 将执行函数，函数名应作为 `ARG[0]` 给出。
-   - 如果一个导出函数名为 `_initialize`，该函数将首先以空参数执行。
+   - 如果模块导出 `_initialize`，WasmEdge 会先以空参数调用它，再调用其他指定的导出函数。
 4. （可选）`--dir`：将目录绑定到 WASI 虚拟文件系统。
    - 使用 `--dir guest_path:host_path` 将主机路径绑定到 WASI 虚拟系统中的客户端路径。
 5. （可选）`--env`：在 WASI 中分配环境变量。
@@ -58,6 +58,8 @@ USAGE
    - 使用 `--time-limit MILLISECOND_TIME` 限制执行时间。默认值为 `0`，表示无限制。
    - 使用 `--gas-limit GAS_LIMIT` 限制执行成本。
    - 使用 `--memory-page-limit PAGE_COUNT` 设置每个内存实例中页面（64 KiB 大小）的限制。
+   - 使用 `--stack-size-limit BYTES` 限制调用栈大小。
+   - 在支持[表大小限制](https://github.com/WasmEdge/WasmEdge/pull/5584)的上游开发版本中，可用 `--table-size-limit ELEMENTS` 限制每个表的元素数量（默认 10,000,000）。
 8. （可选）WebAssembly 提案：
    - 使用 `--disable-import-export-mut-globals` 禁用[可变全局变量的导入/导出](https://github.com/WebAssembly/mutable-global) 提案（默认为 `ON`）。
    - 使用 `--disable-non-trap-float-to-int` 禁用[非陷阱浮点到整数转换](https://github.com/WebAssembly/nontrapping-float-to-int-conversions) 提案（默认为 `ON`）。
@@ -66,12 +68,13 @@ USAGE
    - 使用 `--disable-bulk-memory` 禁用[批量内存操作](https://github.com/WebAssembly/bulk-memory-operations) 提案（默认为 `ON`）。
    - 使用 `--disable-reference-types` 禁用[引用类型](https://github.com/WebAssembly/reference-types) 提案（默认为 `ON`）。
    - 使用 `--disable-simd` 禁用[固定宽度 SIMD](https://github.com/webassembly/simd) 提案（默认为 `ON`）。
-   - 使用 `--enable-multi-memory` 启用[多内存](https://github.com/WebAssembly/multi-memory) 提案（默认为 `OFF`）。
-   - 使用 `--enable-tail-call` 启用[尾调用](https://github.com/WebAssembly/tail-call) 提案（默认为 `OFF`）。
-   - 使用 `--enable-extended-const` 启用[扩展常量表达式](https://github.com/WebAssembly/extended-const) 提案（默认为 `OFF`）。
+   - 使用 `--disable-multi-memory` 禁用[多内存](https://github.com/WebAssembly/multi-memory) 提案（默认为 `ON`）。
+   - 使用 `--disable-tail-call` 禁用[尾调用](https://github.com/WebAssembly/tail-call) 提案（默认为 `ON`）。
+   - 使用 `--disable-extended-const` 禁用[扩展常量表达式](https://github.com/WebAssembly/extended-const) 提案（默认为 `ON`）。
    - 使用 `--enable-threads` 启用[线程](https://github.com/webassembly/threads) 提案（默认为 `OFF`）。
    - 使用 `--enable-all` 启用以上所有提案。
 9. WASM 文件（`/path/to/wasm/file`）。
+   - 启用[实验性 WAT 加载器](https://github.com/WasmEdge/WasmEdge/commit/c90782a9a297ea37e069aaf545569b67a6e4f940)（`WASMEDGE_BUILD_WAT=ON`）的上游开发版本可通过 `--enable-wat` 读取文本格式的核心模块。WasmEdge 0.18.1 需要二进制输入。
 10. （可选）`ARG` 命令行参数数组。
     - 在反应器模式下，第一个参数将是函数名，`ARG[0]` 之后的参数将是 WASM 函数 `ARG[0]` 的参数。
     - 在命令模式下，参数将是 WASI `_start` 函数的命令行参数。它们也被称为独立的 C/C++ 程序的命令行参数（`argv`）。
@@ -253,76 +256,8 @@ wasmedge --dir .:. wasmedge_quickjs.wasm hello.js 1 2 3
 Hello 1 2 3
 ```
 
-[qjs_tf.wasm](https://github.com/WasmEdge/WasmEdge/raw/master/examples/wasm/js/qjs_tf.wasm) 是一个被贬意为 WebAssembly 的包含 [WasmEdge Tensorflow 扩展](https://www.secondstate.io/articles/wasi-tensorflow/) 的 JavaScript 解释器。要运行 [qjs_tf.wasm](https://github.com/WasmEdge/WasmEdge/raw/master/examples/wasm/js/qjs_tf.wasm)，你必须使用 `wasmedge-tensorflow-lite` CLI 工具，这是一个内置了 Tensorflow-Lite 扩展的 WasmEdge 构建版本。你可以下载一个完整的[基于 Tensorflow 的 JavaScript 示例](https://github.com/second-state/wasmedge-quickjs/tree/main/example_js/tensorflow_lite_demo) 进行图像分类。
-
-```bash
-# Download the Tensorflow example
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/aiy_food_V1_labelmap.txt
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/food.jpg
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/lite-model_aiy_vision_classifier_food_V1_1.tflite
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/main.js
-
-$ wasmedge-tensorflow-lite --dir .:. qjs_tf.wasm main.js
-label: Hot dog
-confidence: 0.8941176470588236
-```
+使用 QuickJS 进行图像分类，请参阅使用 TensorFlow Lite 后端的 [JavaScript WASI-NN 示例](../../develop/javascript/tensorflow.md)。
 
 ## CLI 工具的 Docker 镜像
 
-本节中的 Docker 镜像主要用于开发目的。它允许你在容器化的 Linux 环境中使用 WasmEdge 工具。如果你想要容器化 WASM 应用程序，请查看[此处](../getting-started/quick_start_docker.md)的内容。
-
-`wasmedge/slim:{version}` Docker 镜像提供了使用 [DockerSlim](https://dockersl.im) 构建的精简 WasmEdge 镜像，每次发布都会更新。
-
-- 镜像 `wasmedge/slim-runtime:{version}` 仅包含具有 `wasmedge` 命令的 WasmEdge runtime。
-- 镜像 `wasmedge/slim:{version}` 包含以下命令行实用程序：
-  - `wasmedge`
-  - `wasmedge compile`
-- 镜像 `wasmedge/slim-tf:{version}` 包含以下命令行实用程序 (在 0.13.0 版本之后不再推荐使用)：
-  - `wasmedge`
-  - `wasmedge compile`
-  - `wasmedge-tensorflow-lite`
-  - `wasmedge-tensorflow`
-  - `show-tflite-tensor`
-- 发布 Docker 镜像的工作目录是 `/app`。
-
-### Dockerslim 示例
-
-成功拉取 Docker 镜像后，你可以使用 `wasmedge compile` 和 `wasmedge` 进行 AOT 编译 WASM 文件和运行 WASM 应用程序。
-
-```bash
-$ docker pull wasmedge/slim:{{ wasmedge_version }}
-
-$ docker run -it --rm -v $PWD:/app wasmedge/slim:{{ wasmedge_version }} wasmedge compile hello.wasm hello.aot.wasm
-[2022-07-07 08:15:49.154] [info] compile start
-[2022-07-07 08:15:49.163] [info] verify start
-[2022-07-07 08:15:49.169] [info] optimize start
-[2022-07-07 08:15:49.808] [info] codegen start
-[2022-07-07 08:15:50.419] [info] output start
-[2022-07-07 08:15:50.421] [info] compile done
-[2022-07-07 08:15:50.422] [info] output start
-
-$ docker run -it --rm -v $PWD:/app wasmedge/slim:{{ wasmedge_version }} wasmedge --run-mode=aot hello.aot.wasm world
-hello
-world
-```
-
-使用 `wasmedge-tensorflow-lite` ([link](https://github.com/WasmEdge/WasmEdge/tree/master/examples/js)):
-
-<!-- prettier-ignore -->
-:::note
-`WasmEdge-tensorflow-tools` 已在 0.12.1 版本之后被弃用。我们将在未来更新使用 WasmEdge 插件。
-:::
-
-```bash
-$ docker pull wasmedge/slim-tf:0.12.1
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/aiy_food_V1_labelmap.txt
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/food.jpg
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/lite-model_aiy_vision_classifier_food_V1_1.tflite
-$ wget https://raw.githubusercontent.com/second-state/wasmedge-quickjs/main/example_js/tensorflow_lite_demo/main.js
-
-$ docker run -it --rm -v $PWD:/app wasmedge/slim-tf:0.12.1 wasmedge-tensorflow-lite --dir .:. qjs_tf.wasm main.js
-label:
-Hot dog
-confidence:
-0.8941176470588236
-```
+要使用早期 WasmEdge 版本发布的镜像标签，请参阅 [DockerSlim 示例](../../develop/deploy/kubernetes/docker-slim.md)。要在 Docker Desktop 上运行 Wasm 容器，请参阅 [Docker 快速入门](../getting-started/quick_start_docker.md)。

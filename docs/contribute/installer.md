@@ -6,7 +6,7 @@ sidebar_position: 7
 
 ## Overview
 
-WasmEdge installer is designed for installing the Core Tools (`wasmedge`, `wasmedge compile`), the Libraries (`libwasmedge`), the Extensions(`wasmedge-tensorflow`), and the Plugins(`wasi-nn`, `wasi-crytpo`).
+The installer provides the WasmEdge CLI, shared library and headers. Use `--plugins` to add supported plug-ins such as WASI-Crypto and WASI-NN.
 
 ## Dependencies
 
@@ -101,27 +101,24 @@ The actual installer handles all stuff. It supports python2.7 (not tested on ear
 - Full Option: `--plugins wasi_crypto:0.13.0`
 
 - Note - The format for this argument is `<plugin_name>:<version_number>`. `<version_number>` is not compulsory. For example, `--plugins wasi_crypto` is a valid option.
-- Note - `<plugin_name>` is cases sensitive. Allowed values are stated [here](plugin/intro.md) in the `Rust Crate` column. The logic is that the release name should be the same.
+- Plug-in names are case-sensitive. Run the installer with `--help` to see the accepted names.
 - Note - It's the same as the WasmEdge version if not specified.
 
 ### DIST
 
-- Full Option: `--dist ubuntu20.04` or `--dist manylinux2014`
-- Note - the `ubuntu20.04` and `manylinux2014` values are case insensitive and only these two are currently supported.
-- Note - Specifying `--dist` value for `Darwin` has no effect.
-- Note - For `Linux` platform if the distribution matches exactly as `Ubuntu 20.04`, which is checked using `lsb_release` and python's `platform.dist()` functionality is then set to `ubuntu20.04` if not specified, or it is used without questioning. However different release packages for WasmEdge are available only after `0.11.1` release, below which there is no effect of specifying this option.
+Use `--dist ubuntu20.04` or `--dist manylinux_2_28` to select a Linux archive for WasmEdge 0.18.1. The installer also accepts `manylinux2014` for older releases that publish those archives. Without an override it detects Ubuntu or chooses the manylinux package for the requested release.
 
 ### Platform and OS
 
 - Full Option: `--platform PLATFORM` or `--os OS`
 - Description: Install the given `PLATFORM` or `OS` version of WasmEdge. This value should be case insensitive to make the maximum compatibility.
-- Available Value (case insensitive): "Linux", "Darwin", "Windows".
+- Available Value (case insensitive): "Linux", "Darwin".
 
 ### Machine and Arch
 
 - Full Option: `--machine MACHINE` or `--arch ARCH`
 - Description: Install the `MACHINE` or `ARCH` version of WasmEdge.
-- Available Value: "x86_64", "aarch64".
+- Use `x86_64` for Intel/AMD or `arm64` for Apple silicon. On Linux, use `aarch64` for 64-bit Arm.
 
 ## Behavior
 

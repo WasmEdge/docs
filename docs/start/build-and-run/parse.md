@@ -20,7 +20,7 @@ USAGE
 
 The options of the `wasmedge parse` command are as follows.
 
-1. `-h|--help`: Show the help messages. Will ignore the other arguments below.
+1. `-h|--help`: Show command help and exit. Unknown options still cause an error.
 2. _(Optional)_ `--log-level`: Set logging level. Valid values: `off`, `trace`, `debug`, `info`, `warning`, `error`, `fatal`. Default is `info`.
 3. _(Optional)_ `--forbidden-plugin`: List of plugins to ignore.
 4. _(Optional)_ WebAssembly proposals:
@@ -58,10 +58,11 @@ The options of the `wasmedge parse` command are as follows.
    - Use `--disable-exception-handling` to disable the [Exception Handling](https://github.com/WebAssembly/exception-handling) proposal (Default `ON`).
    - Use `--disable-memory64` to disable the [Memory64](https://github.com/WebAssembly/memory64) proposal (Default `ON`).
    - Use `--enable-threads` to enable the [Threads](https://github.com/webassembly/threads) proposal (Default `OFF`).
-   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](https://github.com/WebAssembly/wide-arithmetic) proposal (Default `OFF`).
-   - Use `--enable-component` to enable the [Component Model](https://github.com/WebAssembly/component-model) proposal (Default `OFF`, loader phase only).
+   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](../wasmedge/extensions/wide-arithmetic.md) proposal in upstream development builds. WasmEdge 0.18.1 does not recognize this option.
+   - The parser accepts `--enable-component`, but `wasmedge parse` displays sections for core modules only.
    - Use `--enable-all` to enable ALL proposals above.
 5. Input WASM file (`/path/to/wasm/file`).
+   - In upstream development builds with the [experimental WAT loader](https://github.com/WasmEdge/WasmEdge/commit/c90782a9a297ea37e069aaf545569b67a6e4f940) enabled at build time (`WASMEDGE_BUILD_WAT=ON`), pass `--enable-wat` to read a core module in text format. WasmEdge 0.18.1 requires a binary input.
 
 ## Output
 
@@ -84,77 +85,71 @@ We created the hand-written [parse_example.wat](https://github.com/WasmEdge/Wasm
 You can run:
 
 ```bash
+wat2wasm --debug-names parse_example.wat -o parse_example.wasm
 wasmedge parse parse_example.wasm
 ```
 
 The output will be:
 
-```bash
+```text
 parse_example.wasm:  file format wasm 0x1
 
 Section Details:
 
-Type[5]:
- - type[0] (i32, i32) -> nil
- - type[1] () -> nil
- - type[2] (i32, i32) -> i32
- - type[3] (i64) -> i64
- - type[4] () -> f64
-Import[4]:
- - memory[0] pages: initial=2 max=16 <- env.memory
- - func[0] sig=0 <log> <- env.log
+Type[4]:
+ - type[0] (i32, i32) -> i32, i32
+ - type[1] (i32) -> nil
+ - type[2] () -> nil
+ - type[3] (i32, i32) -> i32
+Import[5]:
+ - func[0] sig=1 <imported_func> <- env.log
+ - memory[0] pages: initial=1 max=10 <- env.memory
  - table[0] <- env.table
- - global[0] i32 mutable=0 <imported_base> <- env.base
-Function[7]:
- - func[1] sig=1 <__wasm_call_ctors>
- - func[2] sig=2 <add>
- - func[3] sig=2 <sub>
- - func[4] sig=2 <mul>
- - func[5] sig=3 <factorial>
- - func[6] sig=4 <get_pi>
- - func[7] sig=0 <call_log>
-Global[5]:
- - global[1] i32 mutable=1 <__stack_pointer> - init i32=66560
- - global[2] i32 mutable=0 <__heap_base> - init i32=131072
- - global[3] i32 mutable=0 <__data_end> - init i32=1024
- - global[4] f64 mutable=0 <pi_approx> - init f64=3.14159
- - global[5] i64 mutable=0 <big_val> - init i64=9999999999
-Export[13]:
- - func[1] <__wasm_call_ctors> -> "__wasm_call_ctors"
- - func[2] <add> -> "add"
- - func[3] <sub> -> "sub"
- - func[4] <mul> -> "mul"
- - func[5] <factorial> -> "factorial"
- - func[6] <get_pi> -> "get_pi"
- - func[7] <call_log> -> "call_log"
- - global[1] -> "__stack_pointer"
- - global[2] -> "__heap_base"
- - global[3] -> "__data_end"
- - global[4] -> "pi_approx"
- - global[5] -> "big_val"
- - table[1] -> "func_table"
-Code[7]:
- - func[1] size=2 <__wasm_call_ctors>
- - func[2] size=7 <add>
- - func[3] size=7 <sub>
- - func[4] size=7 <mul>
- - func[5] size=39 <factorial>
- - func[6] size=11 <get_pi>
- - func[7] size=8 <call_log>
+ - global[0] i32 mutable=1 <imported_g_mut> <- env.g_mut
+ - global[1] i32 mutable=0 <imported_g_const> <- env.g_const
+Function[4]:
+ - func[1] sig=2 <nop_func>
+ - func[2] sig=3 <add_func>
+ - func[3] sig=0 <swap_func>
+ - func[4] sig=1 <call_import>
+Global[6]:
+ - global[2] i32 mutable=0 <g_i32> - init i32=42
+ - global[3] i64 mutable=0 <g_i64> - init i64=100
+ - global[4] f32 mutable=0 <g_f32> - init f32=3.14
+ - global[5] f64 mutable=0 <g_f64> - init f64=2.718
+ - global[6] i32 mutable=1 <g_mut_local> - init i32=0
+ - global[7] i32 mutable=0 <g_from_import> - init global.get 1
+Export[12]:
+ - global[2] -> "g_i32"
+ - global[3] -> "g_i64"
+ - global[4] -> "g_f32"
+ - global[5] -> "g_f64"
+ - global[6] -> "g_mut_local"
+ - func[1] <nop_func> -> "nop_func"
+ - func[2] <add_func> -> "add_func"
+ - func[3] <swap_func> -> "swap_func"
+ - func[4] <call_import> -> "call_import"
+ - memory[0] -> "memory"
+ - table[0] -> "table"
+ - global[7] -> "g_from_import"
+Code[4]:
+ - func[1] size=3 <nop_func>
+ - func[2] size=7 <add_func>
+ - func[3] size=6 <swap_func>
+ - func[4] size=6 <call_import>
 Custom:
  - name: "name"
- - func[0] <log>
- - func[1] <__wasm_call_ctors>
- - func[2] <add>
- - func[3] <sub>
- - func[4] <mul>
- - func[5] <factorial>
- - func[6] <get_pi>
- - func[7] <call_log>
- - global[0] <imported_base>
- - global[1] <__stack_pointer>
- - global[2] <__heap_base>
- - global[3] <__data_end>
- - global[4] <pi_approx>
- - global[5] <big_val>
+ - func[0] <imported_func>
+ - func[1] <nop_func>
+ - func[2] <add_func>
+ - func[3] <swap_func>
+ - func[4] <call_import>
+ - global[0] <imported_g_mut>
+ - global[1] <imported_g_const>
+ - global[2] <g_i32>
+ - global[3] <g_i64>
+ - global[4] <g_f32>
+ - global[5] <g_f64>
+ - global[6] <g_mut_local>
+ - global[7] <g_from_import>
 ```

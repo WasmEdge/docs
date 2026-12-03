@@ -25,13 +25,16 @@ docker pull wasmedge/wasmedge # Pulls the latest - wasmedge/wasmedge:latest
 
 For manylinux builds, pull `wasmedge/wasmedge:manylinux_2_28_x86_64` or `wasmedge/wasmedge:manylinux_2_28_aarch64` for your target architecture. See the [build image list](../docker.md) for other tags.
 
+WasmEdge 0.18.1 builds its manylinux binaries with these images for systems with glibc 2.28 or later. See the [release build matrix](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/.github/workflows/release.yml).
+
 ### Install Dependencies on Ubuntu Manually
 
 For the developers who don't want to use docker, they can set up the environment on Ubuntu Manually.
 
 Please check that these dependencies are satisfied.
 
-- LLVM 12.0.0 (>= 10.0.0)
+- CMake 3.18 or later.
+- LLVM and matching LLD development packages for AOT and JIT compilation. WasmEdge 0.18.1 supports LLVM 9 through 23.
 - _(Optional)_ GCC 11.1.0 (>= 9.4.0), install it if you prefer to use GCC toolchain.
 
 After `WasmEdge 0.13.0`, the `boost` dependency is not needed.
@@ -59,11 +62,10 @@ sudo apt install -y clang-14
 
 #### For Ubuntu 20.04
 
+The Ubuntu 20.04 repositories provide CMake 3.16. Install CMake 3.18 or later from the [CMake downloads](https://cmake.org/download/) and check the version on your path:
+
 ```bash
-# Tools and libraries
-sudo apt install -y \
-   software-properties-common \
-   cmake
+cmake --version
 
 # And you will need to install llvm for the AOT runtime
 sudo apt install -y \
