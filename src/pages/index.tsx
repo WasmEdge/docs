@@ -2,6 +2,7 @@ import React from 'react';
 import Translate, { translate } from '@docusaurus/Translate';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
+import GHButton from '@site/src/components/GHButton';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
 import WasmEdgeMark from '@site/static/img/logo.svg';
 import styles from './index.module.css';
@@ -27,6 +28,9 @@ export default function Home() {
                 or with container tools.
               </Translate>
             </p>
+            <div className={styles.starButton}>
+              <GHButton type="Star" />
+            </div>
           </div>
           <WasmEdgeMark
             className={styles.mark}
@@ -91,9 +95,10 @@ export default function Home() {
 
         <a
           className={styles.projectLink}
-          href="https://www.cncf.io/projects/wasmedge/">
+          href="https://www.cncf.io/projects/wasmedge-runtime/">
+          <span className={`cncf-logo ${styles.cncfLogo}`} aria-hidden="true" />
           <Translate id="home.cncf">
-            WasmEdge at the Cloud Native Computing Foundation
+            WasmEdge is a CNCF Sandbox project.
           </Translate>
         </a>
       </main>

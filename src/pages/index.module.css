@@ -37,6 +37,11 @@
   font-size: clamp(1rem, 1.8vw, 1.15rem);
 }
 
+.starButton {
+  margin-top: 0.75rem;
+  line-height: 1;
+}
+
 .mark {
   width: clamp(3.5rem, 8vw, 5.5rem);
   height: auto;
@@ -74,7 +79,16 @@
   color: var(--home-accent);
 }
 
+.cncfLogo {
+  width: 11rem;
+  aspect-ratio: 419.64 / 80.14;
+}
+
 .projectLink {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
   color: var(--home-muted);
   font-size: 0.875rem;
   text-decoration: underline;

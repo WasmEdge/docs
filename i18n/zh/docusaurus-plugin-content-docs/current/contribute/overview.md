@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # 为 WasmEdge 做贡献
 
-根据你想改善的内容选择第一项贡献。
+云原生计算基金会（CNCF）托管了 [WasmEdge 沙盒项目](https://www.cncf.io/projects/wasmedge-runtime/)。根据你想改善的内容选择第一项贡献。
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |

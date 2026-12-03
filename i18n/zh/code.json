@@ -298,7 +298,7 @@
     "message": "版本发布"
   },
   "home.cncf": {
-    "message": "WasmEdge 在云原生计算基金会的项目页面"
+    "message": "WasmEdge 是云原生计算基金会（CNCF）的沙盒项目。"
   },
   "home.cli.title": {
     "message": "在命令行中运行 Wasm"

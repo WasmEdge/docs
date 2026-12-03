@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Contribute to WasmEdge
 
-Choose a first contribution based on what you want to improve.
+The Cloud Native Computing Foundation (CNCF) hosts [WasmEdge as a Sandbox project](https://www.cncf.io/projects/wasmedge-runtime/). Choose a first contribution based on what you want to improve.
 
 | I want to… | Start here |
 | --- | --- |

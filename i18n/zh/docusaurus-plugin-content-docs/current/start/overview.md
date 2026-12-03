@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # 关于 WasmEdge
 
-WasmEdge 是 WebAssembly 运行时。你可以在终端执行编译好的 Wasm 模块，将它加载到宿主应用中，或使用容器工具运行它。运行时提供沙箱，宿主决定模块可以访问哪些资源和函数。
+WasmEdge 是一个 WebAssembly 运行时，也是[云原生计算基金会（CNCF）的沙盒项目](https://www.cncf.io/projects/wasmedge-runtime/)。你可以在终端执行编译好的 Wasm 模块，将它加载到宿主应用中，或使用容器工具运行它。运行时提供沙箱，宿主决定模块可以访问哪些资源和函数。
 
 了解 [WasmEdge 的功能](wasmedge/features.md)、[支持的 WebAssembly 提案](wasmedge/extensions/proposals.md)、[插件](wasmedge/extensions/plugins.md)和[应用场景](usage/use-cases.md)。
 

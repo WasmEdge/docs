@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # About WasmEdge
 
-WasmEdge is a WebAssembly runtime. You can run a compiled Wasm module from a terminal, load it into a host application, or run it with container tools. The runtime provides a sandbox, and the host controls which resources and functions the module can access.
+WasmEdge is a WebAssembly runtime and a [CNCF Sandbox project](https://www.cncf.io/projects/wasmedge-runtime/). You can run a compiled Wasm module from a terminal, load it into a host application, or run it with container tools. The runtime provides a sandbox, and the host controls which resources and functions the module can access.
 
 Explore [runtime features](wasmedge/features.md), [supported WebAssembly proposals](wasmedge/extensions/proposals.md), [plug-ins](wasmedge/extensions/plugins.md), and [use cases](usage/use-cases.md).
 
