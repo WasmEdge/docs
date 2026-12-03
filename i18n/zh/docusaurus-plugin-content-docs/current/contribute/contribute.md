@@ -116,7 +116,7 @@ Our development environment requires `libLLVM-12` and `>=GLIBCXX_3.4.26`.
 
 在 Linux 上从源码构建时，请参阅[用于构建 WasmEdge 的 Docker 镜像](source/docker.md)。旧版本的预编译二进制文件可以从相应的 [WasmEdge 发布页面](https://github.com/WasmEdge/WasmEdge/releases)下载。
 
-To build WasmEdge from the source, please refer to: [Build WasmEdge from source](/category/build-wasmedge-from-source).
+To build WasmEdge from the source, please refer to: [Build WasmEdge from source](/docs/contribute/source/build_from_src).
 
 ## Sign Your Commits
 
