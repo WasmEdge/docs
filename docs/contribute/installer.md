@@ -106,7 +106,7 @@ The actual installer handles all stuff. It supports python2.7 (not tested on ear
 
 ### DIST
 
-Use `--dist ubuntu20.04` or `--dist manylinux_2_28` to select a Linux archive for WasmEdge 0.18.1. The installer also accepts `manylinux2014` for older releases that publish those archives. Without an override it detects Ubuntu or chooses the manylinux package for the requested release.
+Use `--dist ubuntu20.04` or `--dist manylinux_2_28` to select a Linux archive for WasmEdge 0.19.0. The installer also accepts `manylinux2014` for older releases that publish those archives. Without an override it detects Ubuntu or chooses the manylinux package for the requested release.
 
 ### Platform and OS
 
@@ -119,6 +119,7 @@ Use `--dist ubuntu20.04` or `--dist manylinux_2_28` to select a Linux archive fo
 - Full Option: `--machine MACHINE` or `--arch ARCH`
 - Description: Install the `MACHINE` or `ARCH` version of WasmEdge.
 - Use `x86_64` for Intel/AMD or `arm64` for Apple silicon. On Linux, use `aarch64` for 64-bit Arm.
+- Note - WasmEdge does not release the macOS `x86_64` packages after `0.18.1`. The installer exits with an error for the later versions, before the existing installation is removed.
 
 ## Behavior
 

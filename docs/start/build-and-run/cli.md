@@ -67,7 +67,7 @@ The options of the `wasmedge` CLI tool are as follows:
 4. _(Optional)_ `--dir`: Bind directories into WASI virtual filesystem.
    - Use `--dir guest_path:host_path` to bind the host path into the guest path in WASI virtual system.
    - Use `--dir guest_path:host_path:readonly` for read-only access. Omit the suffix for read-write access.
-   - To include a literal `:` in either path, use `--dir guest_path::host_path` or `--dir guest_path::host_path::readonly` in builds that include [double-colon support](https://github.com/WasmEdge/WasmEdge/pull/5628). For example, in PowerShell, `wasmedge --dir 'data::C:\work\data' app.wasm` makes `C:\work\data` available as `data` to the guest.
+   - To include a literal `:` in either path, use `--dir guest_path::host_path` or `--dir guest_path::host_path::readonly`. Available since `0.18.2`. For example, in PowerShell, `wasmedge --dir 'data::C:\work\data' app.wasm` makes `C:\work\data` available as `data` to the guest.
    - On WasmEdge 0.18.1 or earlier, change into the Windows host directory first and use `--dir data:.` to map it to `data`.
 5. _(Optional)_ `--env`: Assign the environment variables in WASI.
    - Use `--env ENV_NAME=VALUE` to assign the environment variable.
@@ -83,7 +83,7 @@ The options of the `wasmedge` CLI tool are as follows:
    - Use `--time-limit MILLISECOND_TIME` to limit the execution time. Default value is `0` which specifies no limitation.
    - Use `--gas-limit GAS_LIMIT` to limit the execution cost.
    - Use `--memory-page-limit PAGE_COUNT` to set the limitation of pages(as size of 64 KiB) in every memory instance.
-   - In upstream builds with [table limits](https://github.com/WasmEdge/WasmEdge/pull/5584), `--table-size-limit ELEMENTS` caps the number of elements in each table (default 10,000,000).
+   - Use `--table-size-limit ELEMENTS` to limit the number of elements in every table instance. Default value is `10000000`. Available since `0.19.0`.
    - Use `--stack-size-limit BYTES` to limit the call stack size of execution. Default value is `0` which specifies the engine default (8 MiB for the interpreter, and 512 KiB for the compiled code). Available since `0.18.0`.
 9. _(Optional)_ Execution mode:
    - Use `--run-mode=<interpreter|jit|aot|lazyjit>` to select the WASM execution engine (case-insensitive, default `interpreter`). Available since `0.17.0`.
@@ -126,7 +126,7 @@ The options of the `wasmedge` CLI tool are as follows:
     - Use `--disable-exception-handling` to disable the [Exception Handling](https://github.com/WebAssembly/exception-handling) proposal (Default `ON`).
     - Use `--disable-memory64` to disable the [Memory64](https://github.com/WebAssembly/memory64) proposal (Default `ON`).
     - Use `--enable-threads` to enable the [Threads](https://github.com/webassembly/threads) proposal (Default `OFF`).
-    - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](../wasmedge/extensions/wide-arithmetic.md) proposal in upstream development builds. WasmEdge 0.18.1 does not recognize this option.
+    - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](../wasmedge/extensions/wide-arithmetic.md) proposal (Default `OFF`). Available since `0.19.0`.
     - Use `--enable-component` to enable experimental [Component Model](https://github.com/WebAssembly/component-model) support (default `OFF`).
     - Use `--enable-all` to enable ALL proposals above.
 11. _(Optional)_ Other options:
@@ -135,7 +135,7 @@ The options of the `wasmedge` CLI tool are as follows:
     - Use `--enable-coredump` to write a coredump file named `coredump.<UNIX timestamp>` to the current directory when the WebAssembly program traps. Coredumps are only generated in the interpreter mode; in the other run modes the option is ignored with a warning.
     - Use `--coredump-for-wasmgdb` to write the coredump in the format expected by the [wasmgdb](https://github.com/xtuc/wasm-coredump/tree/main/bin/wasmgdb) debugger instead of the [WebAssembly tool conventions](https://github.com/WebAssembly/tool-conventions/blob/main/Coredump.md) format. This option also enables `--enable-coredump`.
 12. WASM file (`/path/to/wasm/file`).
-   - In upstream development builds with the [experimental WAT loader](https://github.com/WasmEdge/WasmEdge/commit/c90782a9a297ea37e069aaf545569b67a6e4f940) enabled at build time (`WASMEDGE_BUILD_WAT=ON`), pass `--enable-wat` to read a core module in text format. WasmEdge 0.18.1 requires a binary input.
+    - Use `--enable-wat` to read a core module in the WebAssembly text format with the experimental WAT loader. Available since `0.19.0`, in the builds with the `WASMEDGE_BUILD_WAT` CMake option (Default `ON`).
 13. _(Optional)_ `ARG` command line arguments array.
     - In reactor mode, the first argument will be the function name, and the arguments after `ARG[0]` will be parameters of wasm function `ARG[0]`.
     - In command mode, the arguments will be the command line arguments of the WASI `_start` function. They are also known as command line arguments(`argv`) for a standalone C/C++ program.

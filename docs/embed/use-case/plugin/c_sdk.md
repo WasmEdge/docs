@@ -93,7 +93,7 @@ Before using the plug-ins, developers should [Loading Plug-ins from Paths](#load
 
 ## Automatic Module Creation and Mocking
 
-Upon creating a `VM` context, the WasmEdge runtime will automatically create and register the modules of loaded plug-ins. In cases where specific plug-ins are not loaded, WasmEdge will provide mock implementations for certain host modules. These mocked modules include:
+Upon creating a `VM` context, the WasmEdge runtime will automatically create and register the modules of loaded plug-ins. Since WasmEdge `0.19.0`, the `VM` context no longer registers the mocked modules for the plug-ins which are not loaded. Instead, when a WASM imports the host functions from the following host modules and the plug-in is not loaded, WasmEdge provides mock implementations for these host functions at instantiation:
 
 - `wasi_ephemeral_crypto_asymmetric_common` (for the `WASI-Crypto`)
 - `wasi_ephemeral_crypto_common` (for the `WASI-Crypto`)
@@ -102,10 +102,15 @@ Upon creating a `VM` context, the WasmEdge runtime will automatically create and
 - `wasi_ephemeral_crypto_symmetric` (for the `WASI-Crypto`)
 - `wasi_ephemeral_nn` (for the `WASI-NN`)
 - `wasi:logging/logging` (for the `WASI-Logging`)
+- `wasm_bpf`
+- `wasmedge_ffmpeg_avcodec`, `wasmedge_ffmpeg_avdevice`, `wasmedge_ffmpeg_avfilter`, `wasmedge_ffmpeg_avformat`, `wasmedge_ffmpeg_avutil`, `wasmedge_ffmpeg_swresample`, and `wasmedge_ffmpeg_swscale` (for the `WasmEdge-FFmpeg`)
 - `wasmedge_image`
+- `wasmedge_ocr`
+- `wasmedge_opencvmini`
 - `wasmedge_stablediffusion`
 - `wasmedge_tensorflow`
 - `wasmedge_tensorflowlite`
+- `wasmedge_zlib`
 
 ## Handling Missing Plug-ins and Error Messages
 
@@ -134,9 +139,8 @@ const WasmEdge_ModuleInstanceContext *WasiModule =
 WasmEdge_StringDelete(WasiName);
 WasmEdge_String WasiNNName =
     WasmEdge_StringCreateByCString("wasi_ephemeral_nn");
-/* The `WasiNNModule` will not be `NULL` even if the wasi_nn plug-in is not
-* installed, because the VM context will mock and register the host
-* modules.
+/* The `WasiNNModule` will be `NULL` if the wasi_nn plug-in is not
+* installed.
 */
 const WasmEdge_ModuleInstanceContext *WasiNNModule =
     WasmEdge_VMGetRegisteredModule(VMCxt, WasiNNName);

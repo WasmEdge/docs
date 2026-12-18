@@ -29,6 +29,11 @@ Run the following command to make the installed binary available in the current 
 source $HOME/.wasmedge/env
 ```
 
+<!-- prettier-ignore -->
+:::note
+WasmEdge does not release the packages for macOS x86_64 (Intel) after `0.18.1`, and the installer exits with an error for the later versions there. Please [build WasmEdge from source](../contribute/source/os/macos.md) on these machines.
+:::
+
 #### Install for all users
 
 WasmEdge is installed in the `$HOME/.wasmedge` directory by default. You can install it into a system directory, such as `/usr/local` to make it available to all users. To specify an install directory, run the `install.sh` script with the `-p` flag. You will need to run the following commands as the `root` user or `sudo` since they are written write into system directories.
@@ -276,7 +281,7 @@ export LD_LIBRARY_PATH="$PWD/libtorch/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 ### Piper Dependencies
 
-The WasmEdge 0.18.1 Linux Piper plug-in loads `libonnxruntime.so.1` and requires the ONNX Runtime 1.22.0 API. Extract the native shared library for your architecture from [Microsoft’s ONNX Runtime package](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.22.0) and add its directory to the dynamic loader search path.
+The WasmEdge 0.19.0 Linux Piper plug-in loads `libonnxruntime.so.1` and requires the ONNX Runtime 1.22.0 API. Extract the native shared library for your architecture from [Microsoft’s ONNX Runtime package](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.22.0) and add its directory to the dynamic loader search path.
 
 ```bash
 # Use linux-arm64 for aarch64.
