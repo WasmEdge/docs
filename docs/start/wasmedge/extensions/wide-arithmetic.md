@@ -4,18 +4,18 @@ sidebar_position: 5
 
 # Wide Arithmetic
 
-WasmEdge supports the [WebAssembly Wide Arithmetic proposal](https://github.com/WebAssembly/wide-arithmetic) in development builds from `master`. The proposal adds instructions that produce 128-bit results from 64-bit values, which helps big-integer and cryptography code avoid emulating carries and wide products with several instructions.
+WasmEdge supports the [WebAssembly Wide Arithmetic proposal](https://github.com/WebAssembly/wide-arithmetic) since `0.19.0`. The proposal adds instructions that produce 128-bit results from 64-bit values, which helps big-integer and cryptography code avoid emulating carries and wide products with several instructions.
 
 ## What is Wide Arithmetic?
 
 The proposal does not add an `i128` type. A 128-bit value is passed as two `i64` values: the low half followed by the high half.
 
-| Instruction | Inputs | Results |
-| --- | --- | --- |
-| `i64.add128` | `lhs_lo lhs_hi rhs_lo rhs_hi` | `lo hi` |
-| `i64.sub128` | `lhs_lo lhs_hi rhs_lo rhs_hi` | `lo hi` |
-| `i64.mul_wide_s` | `lhs rhs` | `lo hi` |
-| `i64.mul_wide_u` | `lhs rhs` | `lo hi` |
+| Instruction      | Inputs                        | Results |
+| ---------------- | ----------------------------- | ------- |
+| `i64.add128`     | `lhs_lo lhs_hi rhs_lo rhs_hi` | `lo hi` |
+| `i64.sub128`     | `lhs_lo lhs_hi rhs_lo rhs_hi` | `lo hi` |
+| `i64.mul_wide_s` | `lhs rhs`                     | `lo hi` |
+| `i64.mul_wide_u` | `lhs rhs`                     | `lo hi` |
 
 `i64.add128` and `i64.sub128` wrap around modulo 2^128. `i64.mul_wide_s` and `i64.mul_wide_u` return the full 128-bit product of two signed or unsigned 64-bit values.
 
@@ -23,7 +23,7 @@ The proposal is disabled by default. Enable it with the `--enable-wide-arithmeti
 
 ## Prerequisites
 
-- A WasmEdge build from `master` that includes the [Wide Arithmetic CLI option](https://github.com/WasmEdge/WasmEdge/pull/5550). For WasmEdge 0.18.x users, follow the [build from source guide](/contribute/source/build_from_src) to try this example.
+- WasmEdge `0.19.0` or later.
 - [`wasm-tools`](https://github.com/bytecodealliance/wasm-tools), to compile `.wat` source files to `.wasm`. See the [Garbage Collection guide](gc.md#prerequisites) for installation steps.
 
 ## Example

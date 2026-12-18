@@ -23,35 +23,36 @@ The `wasmedge compile` command can compile WebAssembly into native machine code 
 The options of the `wasmedge compile` command are as follows.
 
 1. `-h|--help`: Show command help and exit. Unknown options still cause an error.
-2. _(Optional)_ `--dump`: Dump the LLVM IR to `wasm.ll` and `wasm-opt.ll`.
-3. _(Optional)_ `--interruptible`: Generate the binary which supports interruptible execution.
+2. _(Optional)_ `--log-level`: Set logging level. Valid values: `off`, `trace`, `debug`, `info`, `warning`, `error`, `fatal`. Default is `info`. Available since `0.19.0`.
+3. _(Optional)_ `--dump`: Dump the LLVM IR to `wasm.ll` and `wasm-opt.ll`.
+4. _(Optional)_ `--interruptible`: Generate the binary which supports interruptible execution.
    - By default, the AOT-compiled WASM not supports [interruptions in asynchronous executions](../../embed/c/reference/0.12.x#async).
-4. _(Optional)_ Statistics information:
+5. _(Optional)_ Statistics information:
    - By default, the AOT-compiled WASM does not support all statistics even if the options are turned on when running the `wasmedge` tool.
    - Use `--enable-time-measuring` to generate code for enabling time-measuring statistics in execution.
    - Use `--enable-gas-measuring` to generate code for enabling the statistics of gas measuring in execution.
    - Use `--enable-instruction-count` to generate code for enabling the statistics of counting WebAssembly instructions.
    - Or use `--enable-all-statistics` to generate code for enabling all of the statistics.
-5. _(Optional)_ `--generic-binary`: Generate the generic binary of the current host CPU architecture.
-6. _(Optional)_ WebAssembly proposals:
+6. _(Optional)_ `--generic-binary`: Generate the generic binary of the current host CPU architecture.
+7. _(Optional)_ WebAssembly proposals:
    - Use `--wasm-1` to set the compilation environment as WASM 1.0 standard. This standard includes the following proposals:
-      - [Import/Export of Mutable Globals](https://github.com/WebAssembly/mutable-global)
+     - [Import/Export of Mutable Globals](https://github.com/WebAssembly/mutable-global)
    - Use `--wasm-2` to set the compilation environment as WASM 2.0 standard. This standard includes the WASM 1.0 and following proposals:
-      - [Non-Trapping Float-to-Int Conversions](https://github.com/WebAssembly/nontrapping-float-to-int-conversions)
-      - [Sign-Extension Operators](https://github.com/WebAssembly/sign-extension-ops)
-      - [Multi-value](https://github.com/WebAssembly/multi-value)
-      - [Bulk Memory Operations](https://github.com/WebAssembly/bulk-memory-operations)
-      - [Reference Types](https://github.com/WebAssembly/reference-types)
-      - [Fixed-width SIMD](https://github.com/webassembly/simd)
+     - [Non-Trapping Float-to-Int Conversions](https://github.com/WebAssembly/nontrapping-float-to-int-conversions)
+     - [Sign-Extension Operators](https://github.com/WebAssembly/sign-extension-ops)
+     - [Multi-value](https://github.com/WebAssembly/multi-value)
+     - [Bulk Memory Operations](https://github.com/WebAssembly/bulk-memory-operations)
+     - [Reference Types](https://github.com/WebAssembly/reference-types)
+     - [Fixed-width SIMD](https://github.com/webassembly/simd)
    - Use `--wasm-3` to set the compilation environment as WASM 3.0 standard (Currently default since 0.16.0). This standard includes the WASM 2.0 and following proposals:
-      - [Tail call](https://github.com/WebAssembly/tail-call)
-      - [Extended Constant Expressions](https://github.com/WebAssembly/extended-const)
-      - [Typed-Function References](https://github.com/WebAssembly/function-references)
-      - [Garbage Collection](https://github.com/WebAssembly/gc)
-      - [Multiple Memories](https://github.com/WebAssembly/multi-memory)
-      - [Relaxed SIMD](https://github.com/webassembly/relaxed-simd)
-      - [Exception Handling](https://github.com/WebAssembly/exception-handling)
-      - [Memory64](https://github.com/WebAssembly/memory64)
+     - [Tail call](https://github.com/WebAssembly/tail-call)
+     - [Extended Constant Expressions](https://github.com/WebAssembly/extended-const)
+     - [Typed-Function References](https://github.com/WebAssembly/function-references)
+     - [Garbage Collection](https://github.com/WebAssembly/gc)
+     - [Multiple Memories](https://github.com/WebAssembly/multi-memory)
+     - [Relaxed SIMD](https://github.com/webassembly/relaxed-simd)
+     - [Exception Handling](https://github.com/WebAssembly/exception-handling)
+     - [Memory64](https://github.com/WebAssembly/memory64)
    - Use `--disable-import-export-mut-globals` to disable the [Import/Export of Mutable Globals](https://github.com/WebAssembly/mutable-global) proposal (Default `ON`).
    - Use `--disable-non-trap-float-to-int` to disable the [Non-Trapping Float-to-Int Conversions](https://github.com/WebAssembly/nontrapping-float-to-int-conversions) proposal (Default `ON`).
    - Use `--disable-sign-extension-operators` to disable the [Sign-Extension Operators](https://github.com/WebAssembly/sign-extension-ops) proposal (Default `ON`).
@@ -68,16 +69,16 @@ The options of the `wasmedge compile` command are as follows.
    - Use `--disable-exception-handling` to disable the [Exception Handling](https://github.com/WebAssembly/exception-handling) proposal (Default `ON`).
    - Use `--disable-memory64` to disable the [Memory64](https://github.com/WebAssembly/memory64) proposal (Default `ON`).
    - Use `--enable-threads` to enable the [Threads](https://github.com/webassembly/threads) proposal (Default `OFF`).
-   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](../wasmedge/extensions/wide-arithmetic.md) proposal in upstream development builds. WasmEdge 0.18.1 does not recognize this option.
+   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](../wasmedge/extensions/wide-arithmetic.md) proposal (Default `OFF`). Available since `0.19.0`.
    - Use `--enable-all` to enable ALL proposals above.
-7. _(Optional)_ `--optimize`: Select the LLVM optimization level.
+8. _(Optional)_ `--optimize`: Select the LLVM optimization level.
    - Use `--optimize LEVEL` to set the optimization level. The `LEVEL` should be one of `0`, `1`, `2`, `3`, `s`, or `z`.
    - The default value will be `2`, which means `O2`.
-8. Input WASM file (`/path/to/wasm/file`).
-   - In upstream development builds with the [experimental WAT loader](https://github.com/WasmEdge/WasmEdge/commit/c90782a9a297ea37e069aaf545569b67a6e4f940) enabled at build time (`WASMEDGE_BUILD_WAT=ON`), pass `--enable-wat` to read a core module in text format. WasmEdge 0.18.1 requires a binary input.
-9. Output path (`/path/to/output/file`).
-   - By default, the `wasmedge compile` command will output the [universal WASM format](#output-format-universal-wasm).
-   - If the specific file extension (`.so` on Linux, `.dylib` on MacOS, and `.dll` on Windows) is assigned in the output path, the `wasmedge compile` command will output the [shared library format](#output-format-shared-library).
+9. Input WASM file (`/path/to/wasm/file`).
+   - Use `--enable-wat` to read a core module in the WebAssembly text format with the experimental WAT loader. Available since `0.19.0`, in the builds with the `WASMEDGE_BUILD_WAT` CMake option (Default `ON`).
+10. Output path (`/path/to/output/file`).
+    - By default, the `wasmedge compile` command will output the [universal WASM format](#output-format-universal-wasm).
+    - If the specific file extension (`.so` on Linux, `.dylib` on MacOS, and `.dll` on Windows) is assigned in the output path, the `wasmedge compile` command will output the [shared library format](#output-format-shared-library).
 
 ## Example
 
@@ -140,7 +141,7 @@ sys     0m0.012s
 
 <!-- prettier-ignore -->
 :::note
-The AOT binary version is bumped in WasmEdge `0.18.0`. The AOT-compiled WASM files generated by the older WasmEdge versions should be recompiled.
+The AOT binary version is bumped in WasmEdge `0.19.0`. The AOT-compiled WASM files generated by the older WasmEdge versions should be recompiled.
 :::
 
 ## Output Format: Universal WASM

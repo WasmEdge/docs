@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 8
 ---
 
 # Upgrade to WasmEdge 0.16.0
@@ -26,27 +26,27 @@ enum WasmEdge_Standard {
 
 The `WASM 1.0` contains the basic WASM spec and the following proposal:
 
-* Import/Export of mutable globals
+- Import/Export of mutable globals
 
 The `WASM 2.0` contains the `WASM 1.0` and the following proposals:
 
-* Non-trapping float-to-int conversions
-* Sign-extension operators
-* Multi-value returns
-* Bulk memory operations
-* Reference types
-* Fixed-width SIMD
+- Non-trapping float-to-int conversions
+- Sign-extension operators
+- Multi-value returns
+- Bulk memory operations
+- Reference types
+- Fixed-width SIMD
 
 The `WASM 3.0` contains the `WASM 2.0` and the following proposals:
 
-* Tail-call
-* Extended-const
-* Typed-function references
-* GC
-* Multiple memories
-* Relaxed SIMD
-* Exception handling (interpreter only)
-* Memory64 (not supported in WasmEdge yet)
+- Tail-call
+- Extended-const
+- Typed-function references
+- GC
+- Multiple memories
+- Relaxed SIMD
+- Exception handling (interpreter only)
+- Memory64 (not supported in WasmEdge yet)
 
 After assigning the WASM standard, the corresponding WASM proposals will be enabled or disabled, and all of the proposal settings will be overwritten.
 
