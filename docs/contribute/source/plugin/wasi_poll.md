@@ -4,6 +4,11 @@ sidebar_position: 2
 
 # Build with WASI-Poll Plug-in
 
+<!-- prettier-ignore -->
+:::note
+The WASI-Poll plug-in is removed since WasmEdge `0.19.0`, and it could not be built in the `0.15.0` to `0.18.2` releases. This guide only applies to the earlier versions.
+:::
+
 The WASI-Poll plug-in provides an implementation of the [WASI Poll proposal](https://github.com/WebAssembly/wasi-poll), which enables WebAssembly modules to perform I/O multiplexing — waiting on multiple I/O events simultaneously. This is essential for building efficient, event-driven WebAssembly applications on the WasmEdge runtime.
 
 ## Build WasmEdge with WASI-Poll Plug-in
@@ -26,4 +31,4 @@ If the built `wasmedge` CLI tool cannot find the WASI-Poll plug-in, you can set 
 
 Then you will have an executable `wasmedge` runtime under `/usr/local/bin` and the WASI-Poll plug-in under `/usr/local/lib/wasmedge/libwasmedgePluginWasiPoll.so` after installation.
 
-For more information, you can refer to the [GitHub repository](https://github.com/WasmEdge/WasmEdge/tree/master/plugins/wasi_poll).
+For more information, you can refer to the [GitHub repository](https://github.com/WasmEdge/WasmEdge/tree/0.18.2/plugins/wasi_poll).

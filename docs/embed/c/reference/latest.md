@@ -2,9 +2,9 @@
 sidebar_position: 1
 ---
 
-# C API 0.18.1 Documentation
+# C API 0.19.0 Documentation
 
-Use the [WasmEdge C API](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/include/api/wasmedge/wasmedge.h) to load WebAssembly modules, call exported functions, and register host functions in a C application.
+Use the [WasmEdge C API](https://github.com/WasmEdge/WasmEdge/blob/0.19.0/include/api/wasmedge/wasmedge.h) to load WebAssembly modules, call exported functions, and register host functions in a C application.
 
 ## WasmEdge Installation
 
@@ -412,7 +412,7 @@ The WASM data structures are used for creating instances or can be queried from 
                               const WasmEdge_LimitContext *Lim2);
    ```
 
-   Developers should destroy the `WasmEdge_LimitContext` by calling the `WasmEdge_LimitDelete()` API after using it. Note that the `WasmEdge_LimitContext` returned from the `WasmEdge_TableTypeGetLimit()` or `WasmEdge_MemoryTypeGetLimit()` is owned by the corresponding type context, and developers should __NOT__ delete it.
+   Developers should destroy the `WasmEdge_LimitContext` by calling the `WasmEdge_LimitDelete()` API after using it. Note that the `WasmEdge_LimitContext` returned from the `WasmEdge_TableTypeGetLimit()` or `WasmEdge_MemoryTypeGetLimit()` is owned by the corresponding type context, and developers should **NOT** delete it.
 
    ```c
    WasmEdge_LimitContext *LimCxt = WasmEdge_LimitCreateWithMax(10, 20, false, false);
@@ -516,8 +516,7 @@ The WASM data structures are used for creating instances or can be queried from 
 
 6. Tag type context
 
-   The `Tag Type` context is used for getting information from `Tag` instances.
-   This will only usable if the `Exception Handling` proposal turned on.
+   The `Tag Type` context is used for getting information from `Tag` instances. This will only usable if the `Exception Handling` proposal turned on.
 
    ```c
    /* Get the tag type from a tag instance. */
@@ -776,6 +775,7 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
      WasmEdge_Proposal_ExceptionHandling,
      WasmEdge_Proposal_Memory64,
      WasmEdge_Proposal_Threads,
+     WasmEdge_Proposal_WideArithmetic,
      WasmEdge_Proposal_Component,
    };
    ```
@@ -807,7 +807,8 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
     * For the current WasmEdge version, the following proposals are supported
     * (turned off by default) additionally:
     * * Threads
-    * * Component model (loader and validator phase only)
+    * * Wide arithmetic
+    * * Component model (experimental, not supported by the C API yet)
     */
    WasmEdge_ConfigureContext *ConfCxt = WasmEdge_ConfigureCreate();
    WasmEdge_ConfigureAddProposal(ConfCxt, WasmEdge_Proposal_Threads);
@@ -817,6 +818,8 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
    /* The `IsBulkMem` will be `TRUE`. */
    WasmEdge_ConfigureDelete(ConfCxt);
    ```
+
+   Some proposals depend on other proposals: `ReferenceTypes` depends on `BulkMemoryOperations`, `FunctionReferences` and `ExceptionHandling` depend on `ReferenceTypes`, `GC` depends on `FunctionReferences`, and `RelaxSIMD` depends on `SIMD`. Adding a proposal also adds the proposals it depends on, and removing a proposal also removes the proposals depending on it, with a warning logged for each of them.
 
 3. Host registrations
 
@@ -863,7 +866,25 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
    WasmEdge_ConfigureDelete(ConfCxt);
    ```
 
-5. Maximum stack size
+5. Maximum table size
+
+   Developers can limit the element count of table instances by this configuration. When growing the size of table instances in WASM execution and exceeding the limited size, the table growing will fail. This configuration is only effective in the `Executor` and `VM` contexts.
+
+   ```c
+   WasmEdge_ConfigureContext *ConfCxt = WasmEdge_ConfigureCreate();
+   uint64_t TableSize = WasmEdge_ConfigureGetMaxTableSize(ConfCxt);
+   /* By default, the maximum table size is 10000000. */
+   WasmEdge_ConfigureSetMaxTableSize(ConfCxt, 1024);
+   /*
+    * Limit the table size of each table instance with not larger than 1024
+    * elements.
+    */
+   TableSize = WasmEdge_ConfigureGetMaxTableSize(ConfCxt);
+   /* The `TableSize` will be 1024. */
+   WasmEdge_ConfigureDelete(ConfCxt);
+   ```
+
+6. Maximum stack size
 
    Developers can limit the call stack size of one execution by this configuration. When the call stack exceeds the limit (such as in unbounded recursion), the execution traps with the `WasmEdge_ErrCode_CallStackExhausted` error instead of crashing. This configuration is only effective in the `Executor` and `VM` contexts.
 
@@ -883,7 +904,7 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
 
    Setting the value to `UINT64_MAX` removes the limit.
 
-6. Run mode
+7. Run mode
 
    WasmEdge supports the following run modes for the WASM execution engine: interpreter, JIT, AOT, or lazy JIT. Developers can use the `WasmEdge_ConfigureSetRunMode()` API to select the engine:
 
@@ -915,7 +936,7 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
    The `WasmEdge_ConfigureSetForceInterpreter()` and `WasmEdge_ConfigureIsForceInterpreter()` APIs are deprecated since the `0.17.0` release. Developers should use the `WasmEdge_ConfigureSetRunMode()` and `WasmEdge_ConfigureGetRunMode()` APIs instead.
    :::
 
-7. AOT compiler options
+8. AOT compiler options
 
    The AOT compiler options configure the behavior about optimization level, output format, dump IR, and generic binary.
 
@@ -966,7 +987,7 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
    WasmEdge_ConfigureDelete(ConfCxt);
    ```
 
-8. Statistics options
+9. Statistics options
 
    The statistics options configure the behavior about instruction counting, cost measuring, and time measuring in both runtime and AOT compiler. These configurations are effective in `Compiler`, `VM`, and `Executor` contexts.
 
@@ -989,6 +1010,20 @@ The configuration context, `WasmEdge_ConfigureContext`, manages the configuratio
    WasmEdge_ConfigureStatisticsSetTimeMeasuring(ConfCxt, TRUE);
    WasmEdge_ConfigureDelete(ConfCxt);
    ```
+
+10. WAT text format input
+
+    WasmEdge provides the experimental loader of the WebAssembly text format. When this configuration is turned on, the loader accepts the WAT text input in addition to the binary modules, and finds the format from the first bytes of the input. This configuration has no effect in the builds without the WAT loader (the `WASMEDGE_BUILD_WAT` CMake option is `OFF`).
+
+    ```c
+    WasmEdge_ConfigureContext *ConfCxt = WasmEdge_ConfigureCreate();
+    bool IsWAT = WasmEdge_ConfigureIsEnableWAT(ConfCxt);
+    /* By default, the `IsWAT` is `FALSE`. */
+    WasmEdge_ConfigureSetEnableWAT(ConfCxt, true);
+    IsWAT = WasmEdge_ConfigureIsEnableWAT(ConfCxt);
+    /* The `IsWAT` will be `TRUE`. */
+    WasmEdge_ConfigureDelete(ConfCxt);
+    ```
 
 ### Statistics
 
@@ -1049,7 +1084,7 @@ In this partition, we will introduce the functions of `WasmEdge_VMContext` objec
 
 ### WASM Execution Example With VM Context
 
-The following examples call `fib` in the [upstream Fibonacci module](https://github.com/WasmEdge/WasmEdge/blob/0.18.1/examples/wasm/fibonacci.wat).
+The following examples call `fib` in the [upstream Fibonacci module](https://github.com/WasmEdge/WasmEdge/blob/0.19.0/examples/wasm/fibonacci.wat).
 
 ```wasm
 (module
@@ -1311,21 +1346,9 @@ WasmEdge provides the following built-in host modules and plug-in pre-registrati
 
    Before using the plug-ins, developers should [load the plug-ins from paths](#load-plug-ins-from-paths).
 
-   The `VM` context will automatically create and register the module of the loaded plug-ins when creation. Furthermore, the following host modules will be mocked if the plug-in not loaded:
+   The `VM` context will automatically create and register the module of the loaded plug-ins when creation.
 
-   - `wasi_ephemeral_crypto_asymmetric_common` (for the `WASI-Crypto`)
-   - `wasi_ephemeral_crypto_common` (for the `WASI-Crypto`)
-   - `wasi_ephemeral_crypto_kx` (for the `WASI-Crypto`)
-   - `wasi_ephemeral_crypto_signatures` (for the `WASI-Crypto`)
-   - `wasi_ephemeral_crypto_symmetric` (for the `WASI-Crypto`)
-   - `wasi_ephemeral_nn` (for the `WASI-NN`)
-   - `wasi:logging/logging` (for the `WASI-Logging`)
-   - `wasmedge_image`
-   - `wasmedge_stablediffusion`
-   - `wasmedge_tensorflow`
-   - `wasmedge_tensorflowlite`
-
-   When the WASM want to invoke these host functions but the corresponding plug-in not installed, WasmEdge will print the error message and return an error.
+   Since the `0.19.0` release, the `VM` context no longer registers the mocked host modules for the plug-ins which are not loaded. When a WASM imports the host functions of an official plug-in which is not installed, the instantiation succeeds with a warning. When the WASM want to invoke these host functions, WasmEdge will print the error message and return an error.
 
    ```c
    /* Load the plug-ins in the default paths first. */
@@ -1352,9 +1375,8 @@ WasmEdge provides the following built-in host modules and plug-in pre-registrati
    WasmEdge_String WasiNNName =
        WasmEdge_StringCreateByCString("wasi_ephemeral_nn");
    /*
-    * The `WasiNNModule` will not be `NULL` even if the wasi_nn plug-in is not
-    * installed, because the VM context will mock and register the host
-    * modules.
+    * The `WasiNNModule` will be `NULL` if the wasi_nn plug-in is not
+    * installed.
     */
    const WasmEdge_ModuleInstanceContext *WasiNNModule =
        WasmEdge_VMGetRegisteredModule(VMCxt, WasiNNName);
@@ -2423,9 +2445,12 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
        WasmEdge_TableTypeCreate(WasmEdge_ValTypeGenFuncRef(), TabLimit);
    WasmEdge_LimitDelete(TabLimit);
    /* Create the table instance with table type. */
-   /* 
+   /*
     * Developers can also use the `WasmEdge_TableInstanceCreateWithInit()` API to
-    * create the table instance with default reference values.
+    * create the table instance with default reference values, or the
+    * `WasmEdge_TableInstanceCreateWithSizeLimit()` and
+    * `WasmEdge_TableInstanceCreateWithInitAndSizeLimit()` APIs to create the
+    * table instance which will not grow beyond the given size limit.
     */
    WasmEdge_TableInstanceContext *HostTable =
        WasmEdge_TableInstanceCreate(TabTypeCxt);
@@ -2484,6 +2509,11 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
        WasmEdge_MemoryTypeCreate(MemLimit);
    WasmEdge_LimitDelete(MemLimit);
    /* Create the memory instance with memory type. */
+   /*
+    * Developers can also use the `WasmEdge_MemoryInstanceCreateWithPageLimit()`
+    * API to create the memory instance which will not grow beyond the given
+    * page limit.
+    */
    WasmEdge_MemoryInstanceContext *HostMemory =
        WasmEdge_MemoryInstanceCreate(MemTypeCxt);
    /* Delete the memory type. */
@@ -2913,7 +2943,7 @@ The instances are the runtime structures of WASM. Developers can retrieve the `M
 
    The `WasmEdge_ModuleInstanceAddFunction()`, `WasmEdge_ModuleInstanceAddTable()`, `WasmEdge_ModuleInstanceAddMemory()`, and `WasmEdge_ModuleInstanceAddGlobal()` APIs return the `WasmEdge_Result`. The module instance is mutable until it is first used in execution (e.g. one of its host functions is invoked). After that, the module instance is finalized, and these APIs fail with the `WasmEdge_ErrCode_WrongVMWorkflow` error.
 
-   On success, the ownership of the added instance is moved into the module instance. On failure, the ownership is __NOT__ taken, and developers should destroy the instance by themselves.
+   On success, the ownership of the added instance is moved into the module instance. On failure, the ownership is **NOT** taken, and developers should destroy the instance by themselves.
 
    ```c
    WasmEdge_Result Res =
@@ -3250,9 +3280,10 @@ WasmEdge_PluginLoadWithDefaultPaths();
 
 After calling this API, the plug-ins in the default paths will be loaded. The default paths are:
 
-1. The path given in the environment variable `WASMEDGE_PLUGIN_PATH`.
-2. The `../plugin/` directory related to the WasmEdge installation path.
-3. The `./wasmedge/` directory under the library path if the WasmEdge is installed under the system directory (such as `/usr` and `/usr/local`).
+1. The paths given in the environment variable `WASMEDGE_PLUGIN_PATH`, separated by `:` (`;` on Windows).
+2. The `../plugin/` directory related to the library path if the WasmEdge is not installed under the system directory (`/usr`), or the library path itself on Windows.
+3. The `wasmedge/` directory under the library path, where the plug-ins are installed (`../lib/wasmedge/` on Windows).
+4. The `.wasmedge/plugin/` directory under the user profile on Windows.
 
 To load the plug-ins from a specific path or under a specific directory, developers can use this API:
 

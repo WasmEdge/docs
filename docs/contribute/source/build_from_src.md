@@ -67,20 +67,22 @@ Developers can set the CMake options to customize the WasmEdge building.
 10. `WASMEDGE_LINK_TOOLS_STATIC`: make the `wasmedge` and `wasmedgec` tools to link the WasmEdge library and LLVM libraries statically (Linux and MacOS platforms only). Default is `OFF`.
     - If the option `WASMEDGE_BUILD_TOOLS` and this option are both set as `ON`, the `WASMEDGE_LINK_LLVM_STATIC` will be set as `ON`.
 11. `WASMEDGE_ENABLE_UB_SANITIZER`: enable the undefined behavior sanitizer. Default is `OFF`.
-12. `WASMEDGE_PLUGIN_WASI_NN_BACKEND`: build the WasmEdge WASI-NN plug-in with the selected backends. Supported platforms depend on the backend. Default is empty.
+12. `WASMEDGE_BUILD_WAT`: build the experimental loader of the WebAssembly text format, which is enabled by the `--enable-wat` CLI option. Default is `ON`.
+    - The build uses the system tree-sitter runtime when it is available, and fetches it otherwise.
+13. `WASMEDGE_PLUGIN_WASI_NN_BACKEND`: build the WasmEdge WASI-NN plug-in with the selected backends. Supported platforms depend on the backend. Default is empty.
     - This option is useless if the option `WASMEDGE_BUILD_PLUGINS` is set as `OFF`.
     - To build the WASI-NN plug-in with backend, please use `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND=<backend_name>`.
     - For multiple backends, pass a quoted CMake list, for example `-DWASMEDGE_PLUGIN_WASI_NN_BACKEND="GGML;Whisper"`.
-13. `WASMEDGE_PLUGIN_WASI_CRYPTO`: build the WasmEdge WASI-Crypto plug-in (Linux and MacOS platforms only). Default is `OFF`.
+14. `WASMEDGE_PLUGIN_WASI_CRYPTO`: build the WasmEdge WASI-Crypto plug-in (Linux and MacOS platforms only). Default is `OFF`.
     - This option is useless if the option `WASMEDGE_BUILD_PLUGINS` is set as `OFF`.
-14. `WASMEDGE_PLUGIN_WASI_LOGGING`: reserved CMake option. WASI-Logging is built into the WasmEdge library.
-15. `WASMEDGE_PLUGIN_WASM_BPF`: build the WasmEdge wasm_bpf plugin (Linux platforms only). Default is `OFF`.
+15. `WASMEDGE_PLUGIN_WASI_LOGGING`: reserved CMake option. WASI-Logging is built into the WasmEdge library.
+16. `WASMEDGE_PLUGIN_WASM_BPF`: build the WasmEdge wasm_bpf plugin (Linux platforms only). Default is `OFF`.
     - This option is useless if the option `WASMEDGE_BUILD_PLUGINS` is set as `OFF`.
-16. `WASMEDGE_PLUGIN_IMAGE`: build the WasmEdge image plugin (Linux and MacOS platforms only). Default is `OFF`.
+17. `WASMEDGE_PLUGIN_IMAGE`: build the WasmEdge image plugin (Linux and MacOS platforms only). Default is `OFF`.
     - This option is useless if the option `WASMEDGE_BUILD_PLUGINS` is set as `OFF`.
-17. `WASMEDGE_PLUGIN_TENSORFLOW`: build the WasmEdge TensorFlow plugin (Linux and MacOS platforms only). Default is `OFF`.
+18. `WASMEDGE_PLUGIN_TENSORFLOW`: build the WasmEdge TensorFlow plugin (Linux and MacOS platforms only). Default is `OFF`.
     - This option is useless if the option `WASMEDGE_BUILD_PLUGINS` is set as `OFF`.
-18. `WASMEDGE_PLUGIN_TENSORFLOWLITE`: build the WasmEdge TensorFlow-Lite plug-in (Linux and MacOS platforms only). Default is `OFF`.
+19. `WASMEDGE_PLUGIN_TENSORFLOWLITE`: build the WasmEdge TensorFlow-Lite plug-in (Linux and MacOS platforms only). Default is `OFF`.
     - This option is useless if the option `WASMEDGE_BUILD_PLUGINS` is set as `OFF`.
 
 <!-- prettier-ignore -->
@@ -98,8 +100,8 @@ Developers can follow the steps to build WasmEdge with plug-ins from source.
 - [WasmEdge-TensorFlow](plugin/tensorflow.md)
 - [WasmEdge-TensorFlowLite](plugin/tensorflowlite.md)
 - [WASI-Logging](plugin/wasi_logging.md)
-- [WASI-HTTP](plugin/wasi_http.md)
-- [WASI-Poll](plugin/wasi_poll.md)
+- [WASI-HTTP](plugin/wasi_http.md) (removed since `0.19.0`)
+- [WASI-Poll](plugin/wasi_poll.md) (removed since `0.19.0`)
 - [Wasm-BPF](plugin/wasm_bpf.md)
 - [WasmEdge-FFmpeg](plugin/wasmedge_ffmpeg.md)
 - [WasmEdge-OCR](plugin/wasmedge_ocr.md)
