@@ -25,23 +25,23 @@ The options of the `wasmedge parse` command are as follows.
 3. _(Optional)_ `--forbidden-plugin`: List of plugins to ignore.
 4. _(Optional)_ WebAssembly proposals:
    - Use `--wasm-1` to set the environment as WASM 1.0 standard. This standard includes the following proposals:
-      - [Import/Export of Mutable Globals](https://github.com/WebAssembly/mutable-global)
+     - [Import/Export of Mutable Globals](https://github.com/WebAssembly/mutable-global)
    - Use `--wasm-2` to set the environment as WASM 2.0 standard. This standard includes the WASM 1.0 and following proposals:
-      - [Non-Trapping Float-to-Int Conversions](https://github.com/WebAssembly/nontrapping-float-to-int-conversions)
-      - [Sign-Extension Operators](https://github.com/WebAssembly/sign-extension-ops)
-      - [Multi-value](https://github.com/WebAssembly/multi-value)
-      - [Bulk Memory Operations](https://github.com/WebAssembly/bulk-memory-operations)
-      - [Reference Types](https://github.com/WebAssembly/reference-types)
-      - [Fixed-width SIMD](https://github.com/webassembly/simd)
+     - [Non-Trapping Float-to-Int Conversions](https://github.com/WebAssembly/nontrapping-float-to-int-conversions)
+     - [Sign-Extension Operators](https://github.com/WebAssembly/sign-extension-ops)
+     - [Multi-value](https://github.com/WebAssembly/multi-value)
+     - [Bulk Memory Operations](https://github.com/WebAssembly/bulk-memory-operations)
+     - [Reference Types](https://github.com/WebAssembly/reference-types)
+     - [Fixed-width SIMD](https://github.com/webassembly/simd)
    - Use `--wasm-3` to set the environment as WASM 3.0 standard (Currently default since 0.16.0). This standard includes the WASM 2.0 and following proposals:
-      - [Tail call](https://github.com/WebAssembly/tail-call)
-      - [Extended Constant Expressions](https://github.com/WebAssembly/extended-const)
-      - [Typed-Function References](https://github.com/WebAssembly/function-references)
-      - [Garbage Collection](https://github.com/WebAssembly/gc)
-      - [Multiple Memories](https://github.com/WebAssembly/multi-memory)
-      - [Relaxed SIMD](https://github.com/webassembly/relaxed-simd)
-      - [Exception Handling](https://github.com/WebAssembly/exception-handling)
-      - [Memory64](https://github.com/WebAssembly/memory64)
+     - [Tail call](https://github.com/WebAssembly/tail-call)
+     - [Extended Constant Expressions](https://github.com/WebAssembly/extended-const)
+     - [Typed-Function References](https://github.com/WebAssembly/function-references)
+     - [Garbage Collection](https://github.com/WebAssembly/gc)
+     - [Multiple Memories](https://github.com/WebAssembly/multi-memory)
+     - [Relaxed SIMD](https://github.com/webassembly/relaxed-simd)
+     - [Exception Handling](https://github.com/WebAssembly/exception-handling)
+     - [Memory64](https://github.com/WebAssembly/memory64)
    - Use `--disable-import-export-mut-globals` to disable the [Import/Export of Mutable Globals](https://github.com/WebAssembly/mutable-global) proposal (Default `ON`).
    - Use `--disable-non-trap-float-to-int` to disable the [Non-Trapping Float-to-Int Conversions](https://github.com/WebAssembly/nontrapping-float-to-int-conversions) proposal (Default `ON`).
    - Use `--disable-sign-extension-operators` to disable the [Sign-Extension Operators](https://github.com/WebAssembly/sign-extension-ops) proposal (Default `ON`).
@@ -58,11 +58,11 @@ The options of the `wasmedge parse` command are as follows.
    - Use `--disable-exception-handling` to disable the [Exception Handling](https://github.com/WebAssembly/exception-handling) proposal (Default `ON`).
    - Use `--disable-memory64` to disable the [Memory64](https://github.com/WebAssembly/memory64) proposal (Default `ON`).
    - Use `--enable-threads` to enable the [Threads](https://github.com/webassembly/threads) proposal (Default `OFF`).
-   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](../wasmedge/extensions/wide-arithmetic.md) proposal in upstream development builds. WasmEdge 0.18.1 does not recognize this option.
+   - Use `--enable-wide-arithmetic` to enable the [Wide Arithmetic](../wasmedge/extensions/wide-arithmetic.md) proposal (Default `OFF`). Available since `0.19.0`.
    - The parser accepts `--enable-component`, but `wasmedge parse` displays sections for core modules only.
    - Use `--enable-all` to enable ALL proposals above.
 5. Input WASM file (`/path/to/wasm/file`).
-   - In upstream development builds with the [experimental WAT loader](https://github.com/WasmEdge/WasmEdge/commit/c90782a9a297ea37e069aaf545569b67a6e4f940) enabled at build time (`WASMEDGE_BUILD_WAT=ON`), pass `--enable-wat` to read a core module in text format. WasmEdge 0.18.1 requires a binary input.
+   - Use `--enable-wat` to read a core module in the WebAssembly text format with the experimental WAT loader. Available since `0.19.0`, in the builds with the `WASMEDGE_BUILD_WAT` CMake option (Default `ON`).
 
 ## Output
 

@@ -6,6 +6,11 @@ sidebar_position: 11
 
 The WasmEdge Stable Diffusion plug-in enables WebAssembly applications to run image generation and image-to-image inference workloads using the [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) backend. It supports CPU inference out of the box, with optional CUDA and Metal acceleration for GPU-backed environments.
 
+<!-- prettier-ignore -->
+:::note
+Since WasmEdge `0.19.0`, the plug-in is rebuilt around the sessions and the JSON requests, which replaced the guest ABI of the earlier versions. Please refer to the [guest ABI](https://github.com/WasmEdge/WasmEdge/blob/0.19.0/plugins/wasmedge_stablediffusion/ABI.md).
+:::
+
 ## Prerequisites
 
 The Stable Diffusion plug-in has no mandatory system library dependencies — the `stable-diffusion.cpp` source is fetched automatically via CMake's `FetchContent` during the build. However, for GPU-accelerated builds, the following are required:

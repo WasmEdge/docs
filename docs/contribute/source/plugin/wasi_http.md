@@ -4,6 +4,11 @@ sidebar_position: 1
 
 # Build with WASI-HTTP Plug-in
 
+<!-- prettier-ignore -->
+:::note
+The WASI-HTTP plug-in is removed since WasmEdge `0.19.0`, and it could not be built in the `0.15.0` to `0.18.2` releases. This guide only applies to the earlier versions.
+:::
+
 The WASI-HTTP plug-in provides an implementation of the [WASI HTTP proposal](https://github.com/WebAssembly/wasi-http)'s outgoing-request interface, enabling WebAssembly modules to make outbound HTTP requests. It is built on top of [libcpr](https://github.com/libcpr/cpr), a modern C++ HTTP client library.
 
 ## Build WasmEdge with WASI-HTTP Plug-in
@@ -26,4 +31,4 @@ If the built `wasmedge` CLI tool cannot find the WASI-HTTP plug-in, you can set 
 
 Then you will have an executable `wasmedge` runtime under `/usr/local/bin` and the WASI-HTTP plug-in under `/usr/local/lib/wasmedge/libwasmedgePluginWasiHttp.so` after installation.
 
-For more information, you can refer to the [GitHub repository](https://github.com/WasmEdge/WasmEdge/tree/master/plugins/wasi_http).
+For more information, you can refer to the [GitHub repository](https://github.com/WasmEdge/WasmEdge/tree/0.18.2/plugins/wasi_http).

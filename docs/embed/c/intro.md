@@ -70,7 +70,7 @@ fib(32) = 3524578
 - [Link with a shared or static library](library.md).
 - [Expose host functions](host_function.md) and [pass external references](externref.md).
 - [Run multiple Wasm modules](multiple_modules.md) or [load a runtime plug-in](../use-case/plugin/c_sdk.md).
-- [Check the current C API reference](reference/latest.md) or [upgrade from 0.17.2 to 0.18.0](reference/upgrade_to_0.18.0.md).
+- [Check the current C API reference](reference/latest.md) or [upgrade from 0.18.2 to 0.19.0](reference/upgrade_to_0.19.0.md).
 
 ## Compile and run the module in AOT mode {#quick-start-guide-for-the-wasmedge-aot-compiler}
 
@@ -125,7 +125,8 @@ cc host.c -I"$WASMEDGE_PREFIX/include" -L"$WASMEDGE_PREFIX/lib" \
 
 Choose the API reference that matches the runtime you link against. See the [ABI compatibility table](reference/latest.md#abi-compatibility) for shared library versions.
 
-- [0.18.1](reference/latest.md)
+- [0.19.0](reference/latest.md)
+- [0.18.2](reference/0.18.x.md)
 - [0.17.2](reference/0.17.x.md)
 - [0.16.3](reference/0.16.x.md)
 - [0.15.1](reference/0.15.x.md)

@@ -12,7 +12,6 @@ WasmEdge installer V2 is designed for installing the Core Tools (`wasmedge`, `wa
 
 This is a pure shell script implementation. The only dependencies are `curl` or `wget` for downloading the tarballs, and `tar` for extracting them.
 
-
 ## Usage
 
 ```bash
@@ -98,6 +97,7 @@ Pass `--legacy` to select a manylinux archive on Linux. For WasmEdge 0.15.0 and 
 - Full Option: `--arch=ARCH`
 - Description: Install the `ARCH` version of WasmEdge.
 - Available Value: "x86\_64", "aarch64", "arm64".
+- Note - WasmEdge does not release the macOS `x86_64` packages after `0.18.1`. The installer exits with an error for the later versions.
 
 ## Behavior
 
