@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Set up Rust toolchain
 
-In the following chapters, we will show how to build and compile Rust programs into WASM bytecode and then run them in WasmEdge.
+Use this toolchain to compile a Rust guest to WebAssembly. To run a Wasm module inside a native Rust application, follow the [Rust SDK quick start](../../embed/rust/intro.md).
 
 Before we start, let's set up the software we need.
 

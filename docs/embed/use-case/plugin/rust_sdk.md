@@ -2,77 +2,52 @@
 sidebar_position: 2
 ---
 
-# Using Plug-ins to Extend the Runtime in Rust
+# Load a plug-in in a Rust host
 
-The WasmEdge plug-ins are the shared libraries to provide the WasmEdge runtime to load and create host module instances. With the plug-ins, the WasmEdge runtime can be extended more easily.
+A plug-in supplies one or more named modules. Load the plug-in, create an instance of the module your guest imports, and register the instance in the store. The plug-in name and the module name can differ.
 
-## Loading Plug-ins from Paths
+## Run a guest with WASI logging
 
-Developers can start using WasmEdge plug-ins by loading them from specific paths. To load plug-ins from the default paths, the following API can be used:
-
-```rust
-impl PluginManager
-pub fn load(path: Option<&Path>) -> WasmEdgeResult<()>
-```
-
-- The default plug-in paths will be used if the path is not given.
-
-  - The path specified in the `WASMEDGE_PLUGIN_PATH` environment variable.
-  - The `../plugin/` directory relative to the WasmEdge installation path.
-  - The `./wasmedge/` directory under the library path if WasmEdge is installed in the `/usr` directory.
-
-- If the path is given, then
-
-  - If the path is pointing at a file, then it indicates that a single plug-in will be loaded from the file.
-  - If the path is pointing at a directory, then the method will load plug-ins from the files.
-
-To get the names of all loaded plug-ins as returns -
+WasmEdge 0.17.1 includes the `wasi_logging` plug-in. Its module is named `wasi:logging/logging`. Start with the Cargo project from the [Rust SDK guide](../../rust/intro.md). Replace `src/main.rs` with this program.
 
 ```rust
-pub fn names() -> Vec<String>
+use std::collections::HashMap;
+use wasmedge_sdk::{params, plugin::PluginManager, wat2wasm, Module, Store, Vm};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    PluginManager::load(None)?;
+    let plugin = PluginManager::find("wasi_logging")?;
+    let module_name = "wasi:logging/logging";
+    let mut logging = plugin.mod_instance(module_name)?;
+    let imports = HashMap::from([(module_name.to_owned(), &mut logging)]);
+    let mut vm = Vm::new(Store::new(None, imports)?);
+
+    let wasm = wat2wasm(br#"
+        (module
+          (import "wasi:logging/logging" "log"
+            (func $log (param i32 i32 i32 i32 i32)))
+          (memory 1)
+          (data (i32.const 0) "Hello from Wasm")
+          (func (export "hello")
+            (call $log
+              (i32.const 2)
+              (i32.const 0) (i32.const 0)
+              (i32.const 0) (i32.const 15))))
+    "#)?;
+    vm.register_module(None, Module::from_bytes(None, wasm)?)?;
+    vm.run_func(None, "hello", params!())?;
+    Ok(())
+}
 ```
 
-<!-- prettier-ignore -->
-:::note
-`path` - A path to a plug-in file or a directory holding plug-in files. If `None`, then the default plug-in path will be used.
-:::
+Run `cargo run`. The guest logs `Hello from Wasm` to standard output at the info level. The last two arguments to `log` give the offset and byte length of the message in guest memory.
 
-## Listing Loaded Plug-ins
+## Load an installed plug-in
 
-Once plug-ins are loaded, developers can list the loaded plug-in names using the following approach:
+`PluginManager::load(None)?` uses the default search paths, including `WASMEDGE_PLUGIN_PATH`. To load a specific shared library or directory, pass `Some(path)` to `load`. Use a native library built for your runtime version and platform.
 
-```rust
-pub fn names() -> Vec<String>
-```
+Check `PluginManager::names()` for the plug-in name. Use `PluginManager::find(name)?` to get the plug-in and `plugin.mod_names()` to list its modules. Use the module name in both the guest import and the store.
 
-## Getting Plug-in Context by Name
+For example, after you [build the Rust example plug-in](../../../contribute/plugin/develop_plugin_rustsdk.md), use `PluginManager::find("answer_plugin")?` and `plugin.mod_instance("numbers")?`. The guest can then import the `answer` global from `numbers`.
 
-Developers can get the plug-in context by its name using the following method:
-
-```rust
-pub fn find(name: impl AsRef<str>) -> Option<Plugin>
-```
-
-Here `name` is the name of the target plug-in.
-
-## Getting Module Instances from Plug-ins
-
-With the plug-in context, developers can get module instances by providing the module name:
-
-```rust
-pub fn mod_names(&self) -> Vec<String>
-```
-
-There may be several plug-ins in the default plug-in paths if users [installed WasmEdge plug-ins by the installer](/contribute/installer.md#plugins).
-
-Before using the plug-ins, developers should [Loading Plug-ins from Paths](#loading-plug-ins-from-paths).
-
-## Plug-in Module Instance
-
-WasmEdge removed the `wasmedge_process` plug-in in 0.18.0. With WasmEdge 0.17.2 or earlier and a compatible Rust SDK, initialize the legacy plug-in with the following method.
-
-```rust
-pub fn init_wasmedge_process(allowed_cmds: Option<Vec<&str>>, allowed: bool)
-```
-
-Here, `allowed_cmds` is A white list of commands and `allowed` determines if wasmedge_process is allowed to execute all commands on the white list.
+WasmEdge removed the `wasmedge_process` plug-in in 0.18.0. If your guest imports it, use WasmEdge 0.17.2 or earlier with a matching Rust SDK. See the [process plug-in guide](../../../contribute/source/plugin/process.md).

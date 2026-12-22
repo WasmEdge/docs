@@ -34,7 +34,7 @@ Loadable plug-ins are standalone shared libraries (`.so`/`.dylib`/`.dll` files) 
 
 ### Creating Loadable Plug-in
 
-To create a loadable plug-in for WasmEdge, developers can use the WasmEdge Plug-in SDK, which provides a set of Rust, C, and C++ APIs for creating and registering plug-ins. The SDK also includes [example code](https://github.com/WasmEdge/WasmEdge/tree/master/examples/plugin/get-string) that demonstrates creating a simple plug-in that returns a string. By following the provided examples and leveraging the SDK's APIs, developers can quickly build custom plug-ins tailored to their specific needs.
+To build a native plug-in in Rust, export a descriptor through the WasmEdge C API. The [Rust plug-in guide](develop_plugin_rustsdk.md) uses `wasmedge-sys` to build the shared library and tests it with a Wasm guest. For a C++ example, see [get-string](https://github.com/WasmEdge/WasmEdge/tree/0.17.1/examples/plugin/get-string).
 
 ### Loading plug-in from paths
 

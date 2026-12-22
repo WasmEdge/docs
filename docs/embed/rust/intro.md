@@ -1,61 +1,74 @@
 ---
 sidebar_position: 1
+description: Create a Rust host with wasmedge-sdk 0.17.1 and call a WebAssembly function.
 ---
 
-# WasmEdge Rust SDK
+# Run your first Wasm function in Rust
 
-## Overview
+The Rust SDK lets a native Rust program load a WebAssembly (Wasm) module and call its functions. The native program is the **host**. The code inside the module is the **guest**. In this example, the host passes two integers to the guest and prints their sum.
 
-WasmEdge Rust SDK consists of five crates:
+If you want to compile a Rust program to Wasm, start with [the Rust guest guide](../../develop/rust/hello_world.md).
 
-- `wasmedge-sdk` crate defines a group of safe, ergonomic high-level APIs developers use to build up their own business applications.
+## Create the host
 
-- `wasmedge-sys` crate is a wrapper of WasmEdge C-API and provides safe counterparts. It is not recommended to use it directly by application developers. `wasmedge-sys`, `wasmedge-types`, and `wasmedge-macro` constitute the low-level layer of WasmEdge Rust SDK.
+Install a stable Rust toolchain, a native C/C++ toolchain, and `libclang`. The SDK uses `libclang` to read the WasmEdge C headers. On Ubuntu, install `build-essential` and `libclang-dev`. On macOS, install the Xcode Command Line Tools.
 
-- `wasmedge-types` crate defines the data structures commonly used in `wasmedge-sdk` and `wasmedge-sys`.
+Create a binary project and open its directory.
 
-- `wasmedge-macro` crate defines the macros that are commonly used in `wasmedge-sdk` and `wasmedge-sys` to declare [host functions](https://webassembly.github.io/spec/core/exec/runtime.html#:~:text=A%20host%20function%20is%20a,a%20module%20as%20an%20import.).
+```bash
+cargo new --bin wasm-host
+cd wasm-host
+```
 
-- `async-wasi` crate provides the asynchronous WASI APIs.
+On macOS or Linux with glibc, add this line under `[dependencies]` in `Cargo.toml`. The `standalone` feature downloads the WasmEdge 0.17.1 shared library at build time. Downloads support x86-64 and Arm64.
 
-## Usage
+```toml
+wasmedge-sdk = { version = "=0.17.1", features = ["standalone"] }
+```
 
-- Deploy WasmEdge library in your local environment.
+For Linux with musl, use `bundled` to download the static library. For Windows or a local WasmEdge installation, see [linking options](reference.md#link-the-native-library).
 
-  Since this crate depends on the WasmEdge C API, it needs to be installed in your system first. Please refer to [WasmEdge Installation and Uninstallation](../../start/install.md) to install the WasmEdge library. The versioning table below shows the version of the WasmEdge library required by each version of the `wasmedge-sdk` crate.
+## Load and call a function
 
-  | wasmedge-sdk | WasmEdge lib | wasmedge-sys | wasmedge-types | wasmedge-macro | async-wasi |
-  | :-: | :-: | :-: | :-: | :-: | :-: |
-  | 0.11.0 | 0.13.3 | 0.16.0 | 0.4.3 | 0.6.0 | 0.0.3 |
-  | 0.10.1 | 0.13.3 | 0.15.1 | 0.4.2 | 0.5.0 | 0.0.2 |
-  | 0.10.0 | 0.13.2 | 0.15.0 | 0.4.2 | 0.5.0 | 0.0.2 |
-  | 0.9.0 | 0.13.1 | 0.14.0 | 0.4.2 | 0.4.0 | 0.0.1 |
-  | 0.9.0 | 0.13.0 | 0.14.0 | 0.4.2 | 0.4.0 | 0.0.1 |
-  | 0.8.1 | 0.12.1 | 0.13.1 | 0.4.1 | 0.3.0 | - |
-  | 0.8.0 | 0.12.0 | 0.13.0 | 0.4.1 | 0.3.0 | - |
-  | 0.7.1 | 0.11.2 | 0.12.2 | 0.3.1 | 0.3.0 | - |
-  | 0.7.0 | 0.11.2 | 0.12 | 0.3.1 | 0.3.0 | - |
-  | 0.6.0 | 0.11.2 | 0.11 | 0.3.0 | 0.2.0 | - |
-  | 0.5.0 | 0.11.1 | 0.10 | 0.3.0 | 0.1.0 | - |
-  | 0.4.0 | 0.11.0 | 0.9 | 0.2.1 | - | - |
-  | 0.3.0 | 0.10.1 | 0.8 | 0.2 | - | - |
-  | 0.1.0 | 0.10.0 | 0.7 | 0.1 | - | - |
+Replace `src/main.rs` with this code. The guest is written in WebAssembly text format (WAT). It exports an `add` function that takes two `i32` values and returns one `i32`.
 
-  WasmEdge Rust SDK can automatically search the following paths for the WasmEdge library:
+```rust
+use std::{collections::HashMap, error::Error};
+use wasmedge_sdk::{params, vm::SyncInst, wat2wasm, Module, Store, Vm, WasmVal};
 
-  - `/usr/local` (Linux/macOS)
-  - `$HOME/.wasmedge` (Linux/macOS)
+fn main() -> Result<(), Box<dyn Error>> {
+    let bytes = wat2wasm(
+        br#"(module
+            (func (export "add") (param i32 i32) (result i32)
+                local.get 0
+                local.get 1
+                i32.add))"#,
+    )?;
+    let module = Module::from_bytes(None, bytes)?;
 
-    Note that if you have installed the WasmEdge library in a different path, you can set the `WASMEDGE_INCLUDE_DIR` and `WASMEDGE_LIB_DIR` environment variables to the path of the WasmEdge library.
+    let imports = HashMap::<String, &mut dyn SyncInst>::new();
+    let mut vm = Vm::new(Store::new(None, imports)?);
+    vm.register_module(Some("math"), module)?;
 
-- Add `wasmedge-sdk` crate to your `Cargo.toml` file. Note that, according to the versioning table, the version of `wasmedge-sdk` matching `WasmEdge v0.13.3` is `0.11.0`.
+    let result = vm.run_func(Some("math"), "add", params!(2_i32, 3_i32))?;
+    println!("2 + 3 = {}", result[0].to_i32());
+    Ok(())
+}
+```
 
-  ```toml
-  wasmedge-sdk = "0.11.0"
-  ```
+Run the native host.
 
-**Notice:** The minimum supported Rust version is 1.68.
+```bash
+cargo run
+```
 
-## Examples
+The host prints `2 + 3 = 5`. The empty map in `Store::new` works because the guest has no imports. The name `math` tells the VM which registered module to call. To use a compiled file, replace the WAT conversion and `Module::from_bytes` with `Module::from_file(None, "math.wasm")?`.
 
-[wasmedge-rustsdk-examples](https://github.com/second-state/wasmedge-rustsdk-examples/tree/main) provides a set of examples to demonstrate how to use `wasmedge-sdk` to, for example, create host functions, create WebAssembly libraries, create plug-ins, etc.
+## Choose your next task
+
+- [Run a WASI command](app.md) to pass arguments to a guest program.
+- [Call a Rust host function from Wasm](function.md) to let a guest use host state.
+- [Pass strings and bytes](complex_data.md) through guest memory.
+- [Load a plug-in](../use-case/plugin/rust_sdk.md) to supply an import such as WASI logging or [WASI-NN for inference](ai.md).
+- [Call Wasm from async Rust](asyncfy.md) when a host function waits for I/O on Linux.
+- [Configure the runtime](configure.md), [update an older host](migrate.md), or check the [SDK reference](reference.md).

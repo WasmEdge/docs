@@ -2,11 +2,9 @@
 sidebar_position: 1
 ---
 
-# WasmEdge-Bindgen Introduction
+# Pass data between a host and a guest
 
-Passing complex data like a string is difficult for WebAssembly since WASM does not have a string data type. That's why we have the [WasmEdge-Bindgen](https://github.com/second-state/wasmedge-bindgen) project. The Wasmedge-Bindgen project provides Rust macros for functions to accept and return complex data types and then for functions in the host to call such Rust functions running in WasmEdge.
+Core Wasm functions use values such as integers for arguments and results. To exchange a string or byte array, the host and guest agree on how to store the bytes in linear memory and how to pass their location.
 
-Now WasmEdge-bindgen supports WasmEdge Go SDK and Rust SDK. I will walk you through how to pass complex data from GO and Rust host to an embedded WASM function.
-
-- [Passing complex data from WasmEdge Go SDK](go.md)
-- [Passing complex data from WasmEdge Rust SDK](rust.md)
+- [Rust host](rust.md) — use the Rust SDK to copy bytes and call the guest with an offset and a length.
+- [Go host](../go/bindgen.md) — use WasmEdge-bindgen with a Rust guest to handle the conversion.
